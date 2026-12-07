@@ -952,18 +952,18 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
   <section id="projsec">
     <h2>Projeção de remanescentes · IPÊ <span id="pjcnt" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
     <p class="src">Junte UTs para tratá-las como uma só unidade de manejo e veja o efeito só em IPÊ ROXO e IPÊ AMARELO (nome comercial): a densidade (árv./100 ha) da junta muda a exigência de remanescentes e árvores hoje em Remanescente 2 podem voltar ao corte (ou o contrário). Simulação: não altera os dados nem as somas do mapa.</p>
+    <div class="pjr1" style="margin:8px 0 10px;padding:8px 10px;border:2px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,transparent)">
+      <label class="chk" style="padding-top:0"><input type="checkbox" id="pjr1"><span><b>Cenário ipê Rem. 1:</b> contar ipês de Remanescente 1 como remanescente</span></label>
+      <div class="brow" style="align-items:center;margin:2px 0 4px 22px;gap:6px">DAP de <input type="number" class="inp" id="pjr1a" value="60" min="0" max="200" step="1" style="width:56px"> a <input type="number" class="inp" id="pjr1b" value="70" min="1" max="200" step="1" style="width:56px"> cm (a faixa vai até o DAP menor que o limite superior)</div>
+      <label class="chk" style="margin-left:22px"><input type="checkbox" id="pjr1v"><span>só nome vulgar IPÊ ROXO / IPÊ AMARELO</span></label>
+      <div class="src" style="margin:2px 0 0 22px">As árvores de Rem. 1 na faixa (◆) podem cobrir a cota de remanescentes e liberar para o corte as de DAP maior. Depende de a norma aceitar esse uso.</div>
+    </div>
     <input class="inp" type="text" id="pjtxt" placeholder="UTs a juntar, ex.: 1-4, 7, 12" aria-label="UTs a juntar" autocomplete="off">
     <div class="utgrid" id="pjgrid"></div>
     <div class="brow"><button type="button" class="btn sm" id="pjnb">Sugerir UTs vizinhas</button><button type="button" class="btn sm" id="pjbest" title="Busca, entre UTs vizinhas, as junções que mais liberam corte de IPÊ">Buscar melhores junções</button><label class="src" style="display:inline-flex;align-items:center;gap:4px">até <input type="number" id="pjmx" min="2" max="8" value="4" style="width:46px" class="inp"> UTs</label><button type="button" class="btn sm" id="pjclr">Limpar</button><button type="button" class="btn pri sm" id="pjxl">Baixar Excel da projeção</button></div>
     <div class="pjsug" id="pjsug"></div>
     <label class="chk"><input type="checkbox" id="pjmap" checked><span>Mostrar no mapa o que muda de classe</span></label>
     <label class="chk"><input type="checkbox" id="pjdim" checked><span>Esmaecer as demais árvores</span></label>
-    <div class="pjr1" style="margin:8px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:8px">
-      <label class="chk" style="padding-top:0"><input type="checkbox" id="pjr1"><span><b>Cenário:</b> contar ipês de Remanescente 1 como remanescente</span></label>
-      <div class="brow" style="align-items:center;margin:2px 0 4px 22px;gap:6px">DAP de <input type="number" class="inp" id="pjr1a" value="60" min="0" max="200" step="1" style="width:56px"> a <input type="number" class="inp" id="pjr1b" value="70" min="1" max="200" step="1" style="width:56px"> cm (a faixa vai até o DAP menor que o limite superior)</div>
-      <label class="chk" style="margin-left:22px"><input type="checkbox" id="pjr1v"><span>só nome vulgar IPÊ ROXO / IPÊ AMARELO</span></label>
-      <div class="src" style="margin:2px 0 0 22px">As árvores de Rem. 1 na faixa (◆) podem cobrir a cota de remanescentes e liberar para o corte as de DAP maior. Depende de a norma aceitar esse uso.</div>
-    </div>
     
     <div class="clsleg" id="pjleg" style="margin-top:6px;gap:6px 14px">
       <label class="chk" style="margin:0"><input type="checkbox" id="pjk_toC" checked><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#19d27a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b5;vertical-align:-1px"></i> passa a Corte (hoje Rem. 2)</span></label>
@@ -1464,7 +1464,7 @@ const pjPct=(a,b)=>b?f1(a/b*100):'0,0';
 function pjRender(){
   const tb=$('pjtbl').querySelector('tbody'), st=$('pjstats'), nt=$('pjnote');
   $('pjcnt').textContent=pjSet.size?`(${pjSet.size} UT${pjSet.size>1?'s':''} · ${f1([...pjSet].reduce((a,u)=>a+pjA(u),0))} ha)`:'';
-  window.__pjChip=pjRes?`<div class="c p"><div class="k">Projeção · UT${pjSet.size>1?'s':''} ${pjUtList(pjSet)}</div><div class="v">${pjRes.T.v1-pjRes.T.v0>=0?'+':'−'}${f1(Math.abs(pjRes.T.v1-pjRes.T.v0))} <small>m³</small> · ${pjRes.T.c1-pjRes.T.c0>=0?'+':'−'}${Math.abs(pjRes.T.c1-pjRes.T.c0)} <small>árv. de corte</small></div></div>`:''; if(typeof chipUpd==='function'&&CH.n!=null) chipUpd();
+  window.__pjChip=pjRes?`<div class="c p"><div class="k">Projeção · UT${pjSet.size>1?'s':''} ${pjUtList(pjSet)}${pjR1Cfg()?' · cenário Rem. 1 '+pjR1Cfg().a+'–'+pjR1Cfg().b+' cm':''}</div><div class="v">${pjRes.T.v1-pjRes.T.v0>=0?'+':'−'}${f1(Math.abs(pjRes.T.v1-pjRes.T.v0))} <small>m³</small> · ${pjRes.T.c1-pjRes.T.c0>=0?'+':'−'}${Math.abs(pjRes.T.c1-pjRes.T.c0)} <small>árv. de corte</small></div></div>`:''; if(typeof chipUpd==='function'&&CH.n!=null) chipUpd();
   if(!pjRes){ tb.innerHTML='<tr><td colspan="3" class="src">Marque duas ou mais UTs acima (ou digite uma lista) para simular a junção.</td></tr>'; st.innerHTML=''; nt.textContent=''; return; }
   const {T,rows}=pjRes, tile=(b,t)=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`, dv=T.v1-T.v0, sg=x=>x>0?'+':x<0?'−':'';
   st.innerHTML=tile(`${pjSet.size} UT${pjSet.size>1?'s':''}`,`${f1(T.A)} ha (sem APP) · ${f0(T.elig)} árv. acima do DMC`)
