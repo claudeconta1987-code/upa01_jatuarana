@@ -909,7 +909,8 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <label class="chk"><input type="checkbox" id="tonly"><span><b>Só árvores dentro do buffer</b> das estradas ativas</span></label>
     <label class="chk"><input type="checkbox" id="tr2" checked><span><b class="sw" id="sw_r" style="color:#999">★</b> <b>Mostrar Remanescente 2</b> (estrela) <span class="n" id="r2n"></span></span></label>
      <label class="chk" id="r2trow" style="margin-left:22px"><input type="checkbox" id="tr2t" checked><span><b class="sw" id="sw_t" style="color:#999">▲</b> Rem. 2 de IPÊ com outro nome vulgar <span class="n" id="r2tn"></span></span></label>
-    <div class="src" id="r2stat" style="margin:0 0 6px"></div>
+    <label class="chk" style="margin-top:4px"><input type="checkbox" id="tdap"><span><b>Mostrar o DAP (cm)</b> ao lado de cada árvore <span class="n" id="tdapn"></span></span></label>
+     <div class="src" id="r2stat" style="margin:0 0 6px"></div>
     <h3 style="margin:12px 0 0;font:600 11px/1 var(--font-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)">Filtrar por nome <span style="font-weight:400;text-transform:none;letter-spacing:0">(marque um ou mais)</span></h3>
     <details class="nf" id="dnc"><summary>Nome comercial <span class="n" id="ncs"></span></summary>
       <input class="inp" type="search" id="fnc" placeholder="Buscar na lista…" aria-label="Buscar nome comercial" autocomplete="off">
@@ -1245,9 +1246,27 @@ function treesDraw(){
       g.beginPath(); if(R2T[i]){ const rt=ro*1.1; for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a)*1+ (q?0:0); q?g.lineTo(X,Y):g.moveTo(X,Y); } }
       else for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro; const X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath();
       g.fillStyle=tst.mode==='cls'?'#ff7a00':SPC2[r[2]]; g.fill(); g.stroke(); } }
-  g.globalAlpha=1;
+  g.globalAlpha=1; dapLabels(g,sz,rad);
   if(pjHook) pjHook(g,sz,rad);
 }
+/* rótulo de DAP (cm) ao lado de cada árvore visível (Corte e Rem. 2), respeitando os filtros ativos */
+const DAPMAX=2500, fD=v=>(Math.round(v*10)/10).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:1});
+function dapLabels(g,sz,rad){
+  const nt=$('tdapn'); if(!$('tdap').checked){ nt.textContent=''; return; }
+  const items=[], R=tst.R, W=sz.x+12, H=sz.y+12;
+  if(tst.on) for(const x of TR.spl){ const k=x[0]; if(!tsel[k]) continue;
+    for(const i of TBY[k]){ const r=TR.t[i]; if(!okC[r[2]]||!okV[r[11]]||r[4]<tmin[r[2]]||r[4]>tmax[r[2]]) continue; if(tst.only&&TD[i]>R) continue;
+      const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>W||p.y>H) continue; items.push([p.x,p.y,r[4],0]); } }
+  if(tst.r2) for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; if(R2T[i]&&tst.r2t===false) continue;
+    const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>W||p.y>H) continue; items.push([p.x,p.y,r[4],1]); }
+  if(items.length>DAPMAX){ nt.textContent='aproxime o zoom ('+f0(items.length)+' na tela)'; return; }
+  nt.textContent=items.length?'('+f0(items.length)+' na tela)':'';
+  g.save(); g.globalAlpha=1; g.font='600 10.5px system-ui,Arial,sans-serif'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=3; g.strokeStyle='rgba(0,0,0,.9)';
+  const dx=Math.max(rad,2)*(1.6)+3;
+  for(const it of items){ const t=fD(it[2]); g.fillStyle=it[3]?'#ffc27a':'#fff'; g.strokeText(t,it[0]+dx,it[1]); g.fillText(t,it[0]+dx,it[1]); }
+  g.restore();
+}
+$('tdap').onchange=()=>treesDraw();
 function bufUpdate(){
   bufGroup.clearLayers(); if(typeof dr==='undefined') return;
   const mpp=40075016.686*Math.cos(map.getCenter().lat*Math.PI/180)/(256*Math.pow(2,map.getZoom())), w=Math.max(2,2*tst.R/mpp);
