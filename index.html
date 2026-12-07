@@ -948,7 +948,8 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="pjsug" id="pjsug"></div>
     <label class="chk"><input type="checkbox" id="pjmap" checked><span>Mostrar no mapa o que muda de classe</span></label>
     <label class="chk"><input type="checkbox" id="pjdim" checked><span>Esmaecer as demais árvores</span></label>
-    <div class="clsleg" id="pjleg" style="margin-top:6px"><span><i style="background:#19d27a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b5"></i>passa a Corte (hoje Rem. 2)</span><span><b style="color:#ff2d55;font-size:15px;line-height:1">★</b> passa a Rem. 2 (hoje Corte)</span></div>
+    <label class="chk"><input type="checkbox" id="pjfin" checked><span>Mostrar a classe final (Corte × Rem. 2) de todo IPÊ das UTs da junta</span></label>
+    <div class="clsleg" id="pjleg" style="margin-top:6px"><span><i style="background:#19d27a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b5"></i>passa a Corte (hoje Rem. 2)</span><span><b style="color:#ff2d55;font-size:15px;line-height:1">★</b> passa a Rem. 2 (hoje Corte)</span><span><i style="background:#2e9d5b;border:1px solid #0a3d22;width:9px;height:9px"></i>Corte (classe final, sem mudança)</span><span><b style="color:#ff7a00;font-size:15px;line-height:1">★</b> Rem. 2 (classe final, sem mudança)</span><span><b style="color:#ff7a00;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar: permanece Rem. 2</span></div>
     <div class="stats" id="pjstats" style="margin-top:8px"></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pjall"><span>Mostrar também quando não há mudança nem restrição</span></label>
     <div class="tw" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pjtbl"><thead><tr><th>Espécie · indivíduos acima do DMC</th><th title="Classe da espécie na junta (hoje = UTs separadas)">Classe na junta</th><th title="Remanescente 2: atual → projetado, e efeito no corte">Rem. 2 (atual → junta)</th></tr></thead><tbody></tbody></table></div>
@@ -1379,7 +1380,7 @@ const pjRule=(k,F,A)=>{ const d=PJ.d[k]; if(!d||d[4]||!F) return {G:0,J:'–',M:
   const G=F/A*100; const J=d[3]?(G<5?'Rara':'Normal'):(G<=d[2]?'Pouco abundante':'Normal');
   return {G,J,M:J!=='Normal'?F:Math.max(pjRoundUp(F*d[1]),pjRoundUp(d[2]*A/100))}; };
 const pjVf=i=>Pvn[i]>=0?PJ.vf[Pvn[i]]:0;
-const PJSP=new Set(['IPÊ ROXO','IPÊ AMARELO']), pjSet=new Set(); let pjRes=null, pjCls=new Int8Array(PN).fill(-1), pjChg=[], pjNbC=null;
+const PJSP=new Set(['IPÊ ROXO','IPÊ AMARELO']), pjSet=new Set(); let pjRes=null, pjCls=new Int8Array(PN).fill(-1), pjChg=[], pjAll=[], pjNbC=null;
 function pjCalc(uts){
   const inS=new Uint8Array(52); uts.forEach(u=>inS[u]=1); const A=uts.reduce((a,u)=>a+pjA(u),0), cls=new Int8Array(PN).fill(-1), rows=[];
   const T={A,n:uts.length,elig:0,c0:0,c1:0,v0:0,v1:0,r0:0,r1:0,toC:0,toR:0,vToC:0,vToR:0};
@@ -1390,7 +1391,7 @@ function pjCalc(uts){
     uts.forEach(u=>{ const Fu=EUT[u*NSPJ+k]+PQa[u*NSPJ+k]; if(!Fu) return; nU++; const q=pjRule(k,Fu,pjA(u)); Msep+=q.M; if(q.J!=='Normal') restr++; });
     list.sort((a,b)=>((pjVf(b)&1)-(pjVf(a)&1))||(Pg[a]-Pg[b])||(Pcur[b]-Pcur[a])||(a-b));
     const R={k,F,G:ru.G,J:ru.J,M:ru.M,Msep,restr,nU,n:list.length,c0:0,c1:0,v0:0,v1:0,r0:0,r1:0,toC:0,toR:0};
-    list.forEach((i,pos)=>{ const nr=((pos<ru.M)||(pjVf(i)&2))?1:0; cls[i]=nr; const v=Pv[i];
+    list.forEach((i,pos)=>{ const nr=((pos<ru.M)||(pjVf(i)&2)||(i>=TN&&i<TN+R2.length&&R2T[i-TN]))?1:0; cls[i]=nr; const v=Pv[i];
       if(Pcur[i]){ R.r0++; } else { R.c0++; R.v0+=v; }
       if(nr){ R.r1++; } else { R.c1++; R.v1+=v; }
       if(Pcur[i]&&!nr){ R.toC++; T.vToC+=v; } if(!Pcur[i]&&nr){ R.toR++; T.vToR+=v; } });
@@ -1423,21 +1424,21 @@ function pjRender(){
   tb.innerHTML=vis.map(R=>{ const cl=R.J==='Normal'?'':` style="color:#c2184b;font-weight:600"`, ch=R.toC||R.toR;
     const dTxt=R.dc||R.dv?`<small class="${R.dv>0?'up':R.dv<0?'dn':''}">Δ corte ${sg(R.dc)}${f0(Math.abs(R.dc))} árv. · ${sg(R.dv)}${f1(Math.abs(R.dv))} m³</small>`:'';
     return `<tr><td><i class="dot" style="background:${SPC2[R.k]}"></i>${esc(TR.sp[R.k])}<small>${f0(R.F)} indiv. · ${f1(R.G)} árv./100 ha</small></td><td><span${cl}>${R.J}</span>${R.nU>1?`<small>hoje: ${R.restr} de ${R.nU} UTs restritas</small>`:''}</td><td>${R.r0}${R.r0!==R.r1?` → <b>${R.r1}</b>`:''}${ch?`<small>${R.toC?R.toC+' → Corte':''}${R.toC&&R.toR?' · ':''}${R.toR?R.toR+' → Rem. 2':''}</small>`:''}${dTxt}</td></tr>`; }).join('')||'<tr><td colspan="3" class="src">Nem IPÊ ROXO nem IPÊ AMARELO mudam de classe com essa junção.</td></tr>';
-  nt.textContent=pjSet.size===1?'Com uma UT só a projeção reproduz o estado atual (confere com a planilha).':`Regra aplicada à junta como se fosse uma UT: indivíduos acima do DMC (inclui porta-sementes) ÷ área sem APP; espécie "Pouco abundante" (≤ piso de árv./100 ha) ou "Rara" (prioritária < 5 árv./100 ha) retém todas; nas demais retém o maior entre % mínimo × indivíduos e piso × área. Retidas: as de menor DAP (prioritárias primeiro). Nomes vulgares "reter 100%" seguem como Rem. 2.`; }
+  nt.textContent=pjSet.size===1?'Com uma UT só a projeção reproduz o estado atual (confere com a planilha).':`Regra aplicada à junta como se fosse uma UT: indivíduos acima do DMC (inclui porta-sementes) ÷ área sem APP; espécie "Pouco abundante" (≤ piso de árv./100 ha) ou "Rara" (prioritária < 5 árv./100 ha) retém todas; nas demais retém o maior entre % mínimo × indivíduos e piso × área. Retidas: as de menor DAP (prioritárias primeiro). Nomes vulgares "reter 100%" seguem como Rem. 2. Rem. 2 de IPÊ com outro nome vulgar (▲) também permanece Rem. 2: só IPÊ ROXO e IPÊ AMARELO de nome vulgar podem voltar ao corte.`; }
 function pjRun(){
   pjUtHl(); const sel=[...pjSet].sort((a,b)=>a-b);
   [...$('pjgrid').children].forEach(b=>b.setAttribute('aria-pressed',pjSet.has(+b.dataset.u)?'true':'false'));
   if(document.activeElement!==$('pjtxt')) $('pjtxt').value=pjUtList(pjSet);
   $('pjsug').innerHTML='';
-  if(!sel.length){ pjRes=null; pjCls=new Int8Array(PN).fill(-1); pjChg=[]; }
-  else { pjRes=pjCalc(sel); pjCls=pjRes.cls; pjChg=[]; for(let i=0;i<TN+R2.length;i++) if(pjCls[i]>=0&&pjCls[i]!==Pcur[i]) pjChg.push(i); }
+  if(!sel.length){ pjRes=null; pjCls=new Int8Array(PN).fill(-1); pjChg=[]; pjAll=[]; }
+  else { pjRes=pjCalc(sel); pjCls=pjRes.cls; pjChg=[]; pjAll=[]; for(let i=0;i<TN+R2.length;i++) if(pjCls[i]>=0){ pjAll.push(i); if(pjCls[i]!==Pcur[i]) pjChg.push(i); } }
   pjRender(); treesDraw(); }
 $('pjgrid').innerHTML=PUT.map(u=>`<button type="button" class="utc" data-u="${u}" aria-pressed="false">${String(u).padStart(2,'0')}</button>`).join('');
 $('pjgrid').onclick=e=>{ const b=e.target.closest('.utc'); if(!b) return; const u=+b.dataset.u; if(pjSet.has(u)) pjSet.delete(u); else pjSet.add(u); pjRun(); };
 $('pjtxt').oninput=e=>{ const s=new Set(); String(e.target.value).split(/[,;\s]+/).forEach(t=>{ const m=t.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/); if(!m) return; let a=+m[1], b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a]; for(let u=a;u<=b;u++) if(PUT.includes(u)) s.add(u); }); pjSet.clear(); s.forEach(u=>pjSet.add(u)); pjRun(); };
 $('pjclr').onclick=()=>{ pjSet.clear(); $('pjtxt').value=''; pjRun(); };
 $('pjall').onchange=()=>pjRender();
-$('pjmap').onchange=()=>treesDraw(); $('pjdim').onchange=()=>treesDraw();
+$('pjmap').onchange=()=>treesDraw(); $('pjdim').onchange=()=>treesDraw(); $('pjfin').onchange=()=>treesDraw();
 $('pjnb').onclick=()=>{ const el=$('pjsug'); if(!pjSet.size){ el.innerHTML='<span class="src">Marque primeiro uma ou mais UTs.</span>'; return; }
   const nb=pjAdj(), cand=new Set(); pjSet.forEach(u=>nb[u].forEach(v=>{ if(!pjSet.has(v)) cand.add(v); }));
   const base=pjCalc([...pjSet]).T, nIpe=v=>{ let n=0; TR.sp.forEach((nm,k)=>{ if(PJSP.has(nm)) n+=EUT[v*NSPJ+k]+PQa[v*NSPJ+k]; }); return n; };
@@ -1455,7 +1456,13 @@ pjHook=(g0,sz,rad)=>{ const dpr=Math.min(2,window.devicePixelRatio||1);
   L.DomUtil.setPosition(pcv,map.containerPointToLayerPoint([0,0]));
   const g=pcv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,sz.x,sz.y);
   const act=$('pjmap').checked&&pjSet.size>0; tcv.style.opacity=(act&&$('pjdim').checked)?'.3':'1';
-  if(!act||!pjChg.length) return; g.globalAlpha=1; g.lineJoin='miter';
+  const fin=act&&$('pjfin').checked&&pjAll.length; if(!act||(!pjChg.length&&!fin)) return; g.globalAlpha=1; g.lineJoin='miter';
+  if(fin){ for(const i of pjAll){ if(pjCls[i]!==Pcur[i]) continue; const r=i<TN?TR.t[i]:R2[i-TN], sp=Psp[i], vn=Pvn[i]; if(!okC[sp]||!okV[vn>=0?vn:VN.length]) continue;
+      const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-14||p.y<-14||p.x>sz.x+14||p.y>sz.y+14) continue;
+      g.lineWidth=1; g.strokeStyle='rgba(10,20,15,.9)';
+      if(pjCls[i]===0){ g.beginPath(); g.arc(p.x,p.y,rad*1.3,0,6.2832); g.fillStyle='#2e9d5b'; g.fill(); g.stroke(); }
+      else if(i>=TN&&R2T[i-TN]){ const rt=rad*2.1; g.beginPath(); for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff7a00'; g.fill(); g.stroke(); }
+      else { const ro=rad*1.9, ri=ro*0.45; g.beginPath(); for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro, X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff7a00'; g.fill(); g.stroke(); } } }
   for(const i of pjChg){ const r=i<TN?TR.t[i]:R2[i-TN], sp=Psp[i], vn=Pvn[i]; if(!okC[sp]||!okV[vn>=0?vn:VN.length]) continue;
     const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-14||p.y<-14||p.x>sz.x+14||p.y>sz.y+14) continue;
     g.lineWidth=1.4; g.strokeStyle='#fff';
