@@ -955,6 +955,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="pjr1" style="margin:8px 0 10px;padding:8px 10px;border:2px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,transparent)">
       <label class="chk" style="padding-top:0"><input type="checkbox" id="pjr1"><span><b>Cenário ipê Rem. 1:</b> contar ipês de Remanescente 1 como remanescente</span></label>
       <div class="brow" style="align-items:center;margin:2px 0 4px 22px;gap:6px">DAP de <input type="number" class="inp" id="pjr1a" value="60" min="0" max="200" step="1" style="width:56px"> a <input type="number" class="inp" id="pjr1b" value="70" min="1" max="200" step="1" style="width:56px"> cm (a faixa vai até o DAP menor que o limite superior)</div>
+      <div class="brow" style="margin:0 0 4px 22px"><button type="button" class="btn sm" id="pjr1z" title="Aproxima o mapa nas árvores de Rem. 1 que viram remanescente neste cenário">Ver essas árvores no mapa</button></div>
       <label class="chk" style="margin-left:22px"><input type="checkbox" id="pjr1v"><span>só nome vulgar IPÊ ROXO / IPÊ AMARELO</span></label>
       <div class="src" style="margin:2px 0 0 22px">As árvores de Rem. 1 na faixa (◆) podem cobrir a cota de remanescentes e liberar para o corte as de DAP maior. Depende de a norma aceitar esse uso.</div>
     </div>
@@ -970,7 +971,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
       <label class="chk" style="margin:0"><input type="checkbox" id="pjk_toR" checked><span><b style="color:#ff2d55;font-size:15px;line-height:1">★</b> passa a Rem. 2 (hoje Corte)</span></label>
       <label class="chk" style="margin:0"><input type="checkbox" id="pjk_fc" checked><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2e9d5b;border:1px solid #0a3d22;vertical-align:-1px"></i> Corte (classe final, sem mudança)</span></label>
       <label class="chk" style="margin:0"><input type="checkbox" id="pjk_fr" checked><span><b style="color:#ff7a00;font-size:15px;line-height:1">★</b> Rem. 2 (classe final, sem mudança)</span></label>
-      <label class="chk" style="margin:0" id="pjk_r1row" hidden><input type="checkbox" id="pjk_r1" checked><span><b style="color:#00a8ff;font-size:14px;line-height:1">◆</b> Rem. 1 na faixa, disponível como remanescente <span id="pjk_r1n"></span></span></label>
+      <label class="chk" style="margin:0" id="pjk_r1row" hidden><input type="checkbox" id="pjk_r1" checked><span><b style="color:#00a8ff;font-size:14px;line-height:1">◆</b> Rem. 1 → Rem. 2 (cenário), DAP em cm <span id="pjk_r1n"></span></span></label>
       <label class="chk" style="margin:0"><input type="checkbox" id="pjk_ft" checked><span><b style="color:#ff7a00;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar: permanece Rem. 2</span></label>
     </div>
     <div class="stats" id="pjstats" style="margin-top:8px"></div>
@@ -1504,6 +1505,7 @@ $('pjbest').onclick=()=>{ const el=$('pjsug'), mx=Math.max(2,Math.min(8,+$('pjmx
     if(S.length>1){ S.sort((a,b)=>a-b); const k=S.join('+'); if(!seen.has(k)) seen.set(k,{S,dv:cur}); } });
   const L2=[...seen.values()].sort((a,b)=>b.dv-a.dv).slice(0,8);
   el.innerHTML=L2.length?'<span class="src" style="flex-basis:100%">Melhores junções de vizinhas (até '+mx+' UTs), pelo volume de corte de IPÊ liberado:</span>'+L2.map(x=>{ const t=pjCalc(x.S).T; return `<button type="button" class="btn sm" data-set="${x.S.join(',')}">UTs ${x.S.join(', ')} · corte ${t.c1-t.c0>=0?'+':'−'}${Math.abs(t.c1-t.c0)} árv. · +${f1(x.dv)} m³</button>`; }).join(''):'<span class="src">Nenhuma junção de vizinhas libera corte de IPÊ.</span>'; };
+$('pjr1z').onclick=()=>{ if(!pjSet.size){ alert('Selecione as UTs da junção primeiro.'); return; } if(!$('pjr1').checked){ $('pjr1').checked=true; pjRun(); } const l=pjRes&&pjRes.r1l; if(!l||!l.length){ alert('Nenhum ipê de Rem. 1 na faixa de DAP informada nessas UTs.'); return; } $('pjk_r1').checked=true; $('pjmap').checked=true; map.fitBounds(L.latLngBounds(l.map(j=>[PJR1[j][5],PJR1[j][4]])).pad(0.25),{maxZoom:19}); };
 $('pjsug').onclick=e=>{ const q=e.target.closest('[data-set]'); if(q){ pjSet.clear(); q.dataset.set.split(',').forEach(u=>pjSet.add(+u)); pjRun(); return; } const b=e.target.closest('[data-add]'); if(!b) return; pjSet.add(+b.dataset.add); pjRun(); $('pjnb').click(); };
 const pcv=document.createElement('canvas'); pcv.className='leaflet-zoom-animated'; pcv.style.position='absolute'; pcv.style.pointerEvents='none'; map.getPane('trees').appendChild(pcv);
 pjHook=(g0,sz,rad)=>{ const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -1512,7 +1514,11 @@ pjHook=(g0,sz,rad)=>{ const dpr=Math.min(2,window.devicePixelRatio||1);
   const g=pcv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,sz.x,sz.y);
   const act=$('pjmap').checked&&pjSet.size>0; tcv.style.opacity=(act&&$('pjdim').checked)?'.3':'1';
   if(act&&pjRes&&pjRes.r1l.length&&$('pjk_r1').checked){ g.lineWidth=1.2; g.strokeStyle='#fff'; g.fillStyle='#00a8ff'; g.globalAlpha=1; const rd=Math.max(rad*1.7,3.2);
-    for(const j of pjRes.r1l){ const x=PJR1[j], p=map.latLngToContainerPoint([x[5],x[4]]); if(p.x<-14||p.y<-14||p.x>sz.x+14||p.y>sz.y+14) continue; g.beginPath(); g.moveTo(p.x,p.y-rd); g.lineTo(p.x+rd,p.y); g.lineTo(p.x,p.y+rd); g.lineTo(p.x-rd,p.y); g.closePath(); g.fill(); g.stroke(); } }
+    const rd2=Math.max(rad*2.6,8), lab=pjRes.r1l.length<=400; g.font='700 11px system-ui,sans-serif'; g.textBaseline='middle';
+    for(const j of pjRes.r1l){ const x=PJR1[j], p=map.latLngToContainerPoint([x[5],x[4]]); if(p.x<-20||p.y<-20||p.x>sz.x+20||p.y>sz.y+20) continue;
+      g.lineWidth=2.5; g.strokeStyle='#fff'; g.beginPath(); g.arc(p.x,p.y,rd2+4,0,6.2832); g.stroke();
+      g.lineWidth=1.6; g.strokeStyle='#0b3d91'; g.fillStyle='#00a8ff'; g.beginPath(); g.moveTo(p.x,p.y-rd2); g.lineTo(p.x+rd2,p.y); g.lineTo(p.x,p.y+rd2); g.lineTo(p.x-rd2,p.y); g.closePath(); g.fill(); g.stroke();
+      if(lab){ const t=fD(x[2]); g.lineWidth=3; g.strokeStyle='#fff'; g.strokeText(t,p.x+rd2+6,p.y); g.fillStyle='#0b3d91'; g.fillText(t,p.x+rd2+6,p.y); } } }
   const K={}; ['toC','toR','fc','fr','ft'].forEach(k=>K[k]=$('pjk_'+k).checked); const fin=act&&(K.fc||K.fr||K.ft)&&pjAll.length; if(!act||(!pjChg.length&&!fin)) return; g.globalAlpha=1; g.lineJoin='miter';
   if(fin){ for(const i of pjAll){ if(pjCls[i]!==Pcur[i]) continue; const r=i<TN?TR.t[i]:R2[i-TN], sp=Psp[i], vn=Pvn[i]; if(!okC[sp]||!okV[vn>=0?vn:VN.length]) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-14||p.y<-14||p.x>sz.x+14||p.y>sz.y+14) continue;
