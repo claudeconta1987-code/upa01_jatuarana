@@ -880,6 +880,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
 #secnav button:hover,#secnav button:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .side>section{scroll-margin-top:58px}
 @media (pointer:coarse){#secnav button{padding:9px 15px;font-size:13px}}
+@media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){.side>section{scroll-margin-top:122px}}
 @media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){ .app.half .side{transform:none;height:46vh;height:46dvh} .app.half .leaflet-bottom{bottom:calc(46dvh + 6px)} .app.half .chip{top:8px} }
 @media (max-width:700px){ .chip{max-width:min(86vw,320px)} .pjr1 .brow{flex-wrap:wrap} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -1660,7 +1661,7 @@ $('tsave').onclick=()=>{
     estradas_desativadas:[...st.off],tracados_desenhados:(typeof dr!=='undefined'?dr.lines.map(x=>({id:x.id,tipo:x.tipo,ativa:!x.off})):[])};
   dl('selecao_especies_UPA01.json',JSON.stringify(o,null,1),'application/json'); };
 map.on('move zoomend resize viewreset',treesDraw);
-map.on('zoomanim',e=>{ const sc=map.getZoomScale(e.zoom), off=map._latLngToNewLayerPoint(map.getBounds().getNorthWest(),e.zoom,e.center); L.DomUtil.setTransform(tcv,off,sc); }); map.on('zoomend',bufUpdate);
+map.on('zoomanim',e=>{ const sc=map.getZoomScale(e.zoom), off=map._latLngToNewLayerPoint(map.getBounds().getNorthWest(),e.zoom,e.center); L.DomUtil.setTransform(tcv,off,sc); L.DomUtil.setTransform(pcv,off,sc); }); map.on('zoomend',bufUpdate);
 map.on('click',e=>{
   if(rulerOn||(typeof dr!=='undefined'&&dr.on)) return; if(!tst.on&&!tst.r2) return;
   const pc=map.latLngToContainerPoint(e.latlng); let best=-1,bd=8;
