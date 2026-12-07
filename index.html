@@ -743,7 +743,7 @@ td.hi{color:#d6453d;font-weight:600}
 .nl .chk{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:12.5px}
 .nl .chk>span:nth-child(2){flex:1}
 .nl .n{color:var(--muted);font-size:11.5px;white-space:nowrap}
-.clsleg{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px;align-items:center}
+.clsleg .chk{padding:2px 0;font-size:12.5px;margin:0} .clsleg .chk i{margin-right:0} .clsleg{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px;align-items:center}
 .utgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px;margin:8px 0}
 .utc{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:5px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
 .utc:hover{border-color:var(--accent)} .utc[aria-pressed=true]{background:#ff7a00;border-color:#ff7a00;color:#fff;font-weight:700}
@@ -948,8 +948,14 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="pjsug" id="pjsug"></div>
     <label class="chk"><input type="checkbox" id="pjmap" checked><span>Mostrar no mapa o que muda de classe</span></label>
     <label class="chk"><input type="checkbox" id="pjdim" checked><span>Esmaecer as demais árvores</span></label>
-    <label class="chk"><input type="checkbox" id="pjfin" checked><span>Mostrar a classe final (Corte × Rem. 2) de todo IPÊ das UTs da junta</span></label>
-    <div class="clsleg" id="pjleg" style="margin-top:6px"><span><i style="background:#19d27a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b5"></i>passa a Corte (hoje Rem. 2)</span><span><b style="color:#ff2d55;font-size:15px;line-height:1">★</b> passa a Rem. 2 (hoje Corte)</span><span><i style="background:#2e9d5b;border:1px solid #0a3d22;width:9px;height:9px"></i>Corte (classe final, sem mudança)</span><span><b style="color:#ff7a00;font-size:15px;line-height:1">★</b> Rem. 2 (classe final, sem mudança)</span><span><b style="color:#ff7a00;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar: permanece Rem. 2</span></div>
+    
+    <div class="clsleg" id="pjleg" style="margin-top:6px;gap:6px 14px">
+      <label class="chk" style="margin:0"><input type="checkbox" id="pjk_toC" checked><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#19d27a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b5;vertical-align:-1px"></i> passa a Corte (hoje Rem. 2)</span></label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pjk_toR" checked><span><b style="color:#ff2d55;font-size:15px;line-height:1">★</b> passa a Rem. 2 (hoje Corte)</span></label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pjk_fc" checked><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2e9d5b;border:1px solid #0a3d22;vertical-align:-1px"></i> Corte (classe final, sem mudança)</span></label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pjk_fr" checked><span><b style="color:#ff7a00;font-size:15px;line-height:1">★</b> Rem. 2 (classe final, sem mudança)</span></label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pjk_ft" checked><span><b style="color:#ff7a00;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar: permanece Rem. 2</span></label>
+    </div>
     <div class="stats" id="pjstats" style="margin-top:8px"></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pjall"><span>Mostrar também quando não há mudança nem restrição</span></label>
     <div class="tw" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pjtbl"><thead><tr><th>Espécie · indivíduos acima do DMC</th><th title="Classe da espécie na junta (hoje = UTs separadas)">Classe na junta</th><th title="Remanescente 2: atual → projetado, e efeito no corte">Rem. 2 (atual → junta)</th></tr></thead><tbody></tbody></table></div>
@@ -1233,12 +1239,12 @@ function treesDraw(){
   else { /* todas opacas; as dentro do corredor ganham anel branco e ficam um pouco maiores */
     for(const x of TR.spl){ const k=x[0]; if(!tsel[k]) continue; batch(TBY[k],SPC[k],1,false); if(tst.anySrc) batch(TBY[k],SPC[k],1,true,true); } }
   if(tst.r2&&R2.length){ const ro=rad*1.9, ri=ro*0.45; g.lineWidth=z>=14.5?1:0.7; g.strokeStyle='rgba(10,20,15,.9)'; g.lineJoin='miter'; g.globalAlpha=1;   // Remanescente 2 = estrela de 5 pontas na cor da espécie
-    for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue;
+    for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; if(R2T[i]&&tst.r2t===false) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>sz.x+12||p.y>sz.y+12) continue;
       g.beginPath(); if(R2T[i]){ const rt=ro*1.1; for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a)*1+ (q?0:0); q?g.lineTo(X,Y):g.moveTo(X,Y); } }
       else for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro; const X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath();
       g.fillStyle=tst.mode==='cls'?'#ff7a00':SPC2[r[2]]; g.fill(); g.stroke(); } }
-  g.globalAlpha=1;
+  g.globalAlpha=1; legSync();
   if(pjHook) pjHook(g,sz,rad);
 }
 function bufUpdate(){
@@ -1258,10 +1264,11 @@ function treesRecalc(){
   treesLeg(); treesStats(); treesDraw(); bufUpdate(); corUI();
 }
 function treesLeg(){
+  const lk=(k,on,inner)=>`<label class="chk lgk"><input type="checkbox" data-k="${k}"${on?' checked':''}><span>${inner}</span></label>`;
   const onlyMsg=tst.only?`<div class="src" style="margin:0 0 6px;color:var(--accent);font-weight:600">Mostrando só as árvores a ≤${tst.R} m de estrada ativa${tst.anySrc?'':' — nenhuma estrada desenhada ativa (vale só o acesso GPS, se visível)'}.</div>`:'';
   $('tleg').innerHTML=onlyMsg+(tst.mode==='cov'
    ?`<div class="lg" style="grid-template-columns:22px 1fr"><span><i class="dot" style="background:#00c26e"></i></span><span>a até ${tst.R} m de uma estrada ativa</span></div><div class="lg" style="grid-template-columns:22px 1fr"><span><i class="dot" style="background:#ffe600"></i></span><span>fora do alcance das estradas ativas</span></div>`
-   :tst.mode==='cls'?`<div class="clsleg"><span><i style="background:#1b9e5a"></i>Corte (ponto cheio)</span><span><b style="color:#ff7a00;font-size:15px;line-height:1">★</b> Remanescente 2 (estrela)</span>${R2Tn?`<span><b style="color:#ff7a00;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar (${R2Tn})</span>`:''}</div>`:`<div class="clsleg"><span><i style="background:#999"></i>Corte: ponto cheio</span><span><b style="color:#999;font-size:15px;line-height:1">★</b> Remanescente 2: estrela</span>${R2Tn?`<span><b style="color:#999;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar (${R2Tn})</span>`:''}</div><div class="lg" style="grid-template-columns:1fr"><span class="src">Cada cor é uma espécie (veja a lista abaixo).${tst.anySrc?' Árvores maiores (com anel branco no zoom aproximado) estão dentro do corredor das estradas ativas.':''}</span></div>`);
+   :tst.mode==='cls'?`<div class="clsleg">${lk('on',tst.on,'<i style="background:#1b9e5a"></i>Corte (ponto cheio)')}${lk('r2',tst.r2,'<b style="color:#ff7a00;font-size:15px;line-height:1">★</b> Remanescente 2 (estrela)')}${R2Tn?lk('r2t',tst.r2t!==false,`<b style="color:#ff7a00;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar (${R2Tn})`):''}</div>`:`<div class="clsleg">${lk('on',tst.on,'<i style="background:#999"></i>Corte: ponto cheio')}${lk('r2',tst.r2,'<b style="color:#999;font-size:15px;line-height:1">★</b> Remanescente 2: estrela')}${R2Tn?lk('r2t',tst.r2t!==false,`<b style="color:#999;font-size:14px;line-height:1">▲</b> Rem. 2 de IPÊ com outro nome vulgar (${R2Tn})`):''}</div><div class="lg" style="grid-template-columns:1fr"><span class="src">Cada cor é uma espécie (veja a lista abaixo).${tst.anySrc?' Árvores maiores (com anel branco no zoom aproximado) estão dentro do corredor das estradas ativas.':''}</span></div>`);
 }
 function treesStats(){
   let n=0,v=0,nc=0,vc=0; const R=tst.R;
@@ -1318,6 +1325,11 @@ const spChanged=()=>{ dapUI(); treesStats(); treesDraw(); if(typeof dr!=='undefi
 $('tmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;tst.mode=b.dataset.m;[...$('tmode').children].forEach(x=>x.setAttribute('aria-pressed',x===b));treesLeg();treesDraw();};
 $('tonly').onchange=e=>{ tst.only=e.target.checked; treesSp(); spChanged(); treesLeg(); };
 $('ton').onchange=e=>{tst.on=e.target.checked;r2UI();treesDraw();};
+$('tleg').addEventListener('change',e=>{ const k=e.target&&e.target.dataset&&e.target.dataset.k; if(!k) return; const c=e.target.checked;
+  if(k==='on'){ $('ton').checked=c; tst.on=c; r2UI(); treesDraw(); }
+  else if(k==='r2'){ $('tr2').checked=c; tst.r2=c; r2UI(); treesDraw(); }
+  else if(k==='r2t'){ tst.r2t=c; treesDraw(); } });
+function legSync(){ const m={on:tst.on,r2:tst.r2,r2t:tst.r2t!==false}; $('tleg').querySelectorAll('input[data-k]').forEach(i=>{ const v=m[i.dataset.k]; if(i.checked!==v) i.checked=v; }); }
 $('rr').oninput=e=>{tst.R=+e.target.value;$('rval').textContent=tst.R; TG=null; if(typeof dr!=='undefined'){ dRedraw(); corPreview(); } else treesRecalc(); };
 $('tq').oninput=e=>{tst.q=e.target.value;treesSp();};
 const selC=new Set(), selV=new Set(), cntC=TR.sp.map(()=>[0,0]), cntV=VN.map(()=>[0,0]);
@@ -1438,7 +1450,7 @@ $('pjgrid').onclick=e=>{ const b=e.target.closest('.utc'); if(!b) return; const 
 $('pjtxt').oninput=e=>{ const s=new Set(); String(e.target.value).split(/[,;\s]+/).forEach(t=>{ const m=t.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/); if(!m) return; let a=+m[1], b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a]; for(let u=a;u<=b;u++) if(PUT.includes(u)) s.add(u); }); pjSet.clear(); s.forEach(u=>pjSet.add(u)); pjRun(); };
 $('pjclr').onclick=()=>{ pjSet.clear(); $('pjtxt').value=''; pjRun(); };
 $('pjall').onchange=()=>pjRender();
-$('pjmap').onchange=()=>treesDraw(); $('pjdim').onchange=()=>treesDraw(); $('pjfin').onchange=()=>treesDraw();
+$('pjmap').onchange=()=>treesDraw(); $('pjdim').onchange=()=>treesDraw(); ['toC','toR','fc','fr','ft'].forEach(k=>$('pjk_'+k).onchange=()=>treesDraw());
 $('pjnb').onclick=()=>{ const el=$('pjsug'); if(!pjSet.size){ el.innerHTML='<span class="src">Marque primeiro uma ou mais UTs.</span>'; return; }
   const nb=pjAdj(), cand=new Set(); pjSet.forEach(u=>nb[u].forEach(v=>{ if(!pjSet.has(v)) cand.add(v); }));
   const base=pjCalc([...pjSet]).T, nIpe=v=>{ let n=0; TR.sp.forEach((nm,k)=>{ if(PJSP.has(nm)) n+=EUT[v*NSPJ+k]+PQa[v*NSPJ+k]; }); return n; };
@@ -1456,19 +1468,19 @@ pjHook=(g0,sz,rad)=>{ const dpr=Math.min(2,window.devicePixelRatio||1);
   L.DomUtil.setPosition(pcv,map.containerPointToLayerPoint([0,0]));
   const g=pcv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,sz.x,sz.y);
   const act=$('pjmap').checked&&pjSet.size>0; tcv.style.opacity=(act&&$('pjdim').checked)?'.3':'1';
-  const fin=act&&$('pjfin').checked&&pjAll.length; if(!act||(!pjChg.length&&!fin)) return; g.globalAlpha=1; g.lineJoin='miter';
+  const K={}; ['toC','toR','fc','fr','ft'].forEach(k=>K[k]=$('pjk_'+k).checked); const fin=act&&(K.fc||K.fr||K.ft)&&pjAll.length; if(!act||(!pjChg.length&&!fin)) return; g.globalAlpha=1; g.lineJoin='miter';
   if(fin){ for(const i of pjAll){ if(pjCls[i]!==Pcur[i]) continue; const r=i<TN?TR.t[i]:R2[i-TN], sp=Psp[i], vn=Pvn[i]; if(!okC[sp]||!okV[vn>=0?vn:VN.length]) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-14||p.y<-14||p.x>sz.x+14||p.y>sz.y+14) continue;
       g.lineWidth=1; g.strokeStyle='rgba(10,20,15,.9)';
-      if(pjCls[i]===0){ g.beginPath(); g.arc(p.x,p.y,rad*1.3,0,6.2832); g.fillStyle='#2e9d5b'; g.fill(); g.stroke(); }
-      else if(i>=TN&&R2T[i-TN]){ const rt=rad*2.1; g.beginPath(); for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff7a00'; g.fill(); g.stroke(); }
-      else { const ro=rad*1.9, ri=ro*0.45; g.beginPath(); for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro, X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff7a00'; g.fill(); g.stroke(); } } }
+      if(pjCls[i]===0){ if(!K.fc) continue; g.beginPath(); g.arc(p.x,p.y,rad*1.3,0,6.2832); g.fillStyle='#2e9d5b'; g.fill(); g.stroke(); }
+      else if(i>=TN&&R2T[i-TN]){ if(!K.ft) continue; const rt=rad*2.1; g.beginPath(); for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff7a00'; g.fill(); g.stroke(); }
+      else { if(!K.fr) continue; const ro=rad*1.9, ri=ro*0.45; g.beginPath(); for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro, X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff7a00'; g.fill(); g.stroke(); } } }
   for(const i of pjChg){ const r=i<TN?TR.t[i]:R2[i-TN], sp=Psp[i], vn=Pvn[i]; if(!okC[sp]||!okV[vn>=0?vn:VN.length]) continue;
     const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-14||p.y<-14||p.x>sz.x+14||p.y>sz.y+14) continue;
     g.lineWidth=1.4; g.strokeStyle='#fff';
-    if(pjCls[i]===0){ g.beginPath(); g.arc(p.x,p.y,rad*1.55,0,6.2832); g.fillStyle='#19d27a'; g.fill(); g.stroke(); g.lineWidth=0.8; g.strokeStyle='#0b5'; g.beginPath(); g.arc(p.x,p.y,rad*1.55+1.2,0,6.2832); g.stroke(); }
-    else if(i>=TN&&R2T[i-TN]){ const rt=rad*2.3; g.beginPath(); for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff2d55'; g.fill(); g.stroke(); }
-    else { const ro=rad*2.1, ri=ro*0.45; g.beginPath(); for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro, X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff2d55'; g.fill(); g.stroke(); } } };
+    if(pjCls[i]===0){ if(!K.toC) continue; g.beginPath(); g.arc(p.x,p.y,rad*1.55,0,6.2832); g.fillStyle='#19d27a'; g.fill(); g.stroke(); g.lineWidth=0.8; g.strokeStyle='#0b5'; g.beginPath(); g.arc(p.x,p.y,rad*1.55+1.2,0,6.2832); g.stroke(); }
+    else if(i>=TN&&R2T[i-TN]){ if(!K.ft) continue; const rt=rad*2.3; g.beginPath(); for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff2d55'; g.fill(); g.stroke(); }
+    else { if(!K.toR) continue; const ro=rad*2.1, ri=ro*0.45; g.beginPath(); for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro, X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath(); g.fillStyle='#ff2d55'; g.fill(); g.stroke(); } } };
 const pjPop=i=>{ if(!pjSet.size||pjCls[i]<0) return ''; return `<span>Projeção (UTs ${pjUtList(pjSet)} juntas)</span><span>${pjCls[i]?'Remanescente 2':'Corte'}${pjCls[i]!==Pcur[i]?' <b>(muda)</b>':''}</span>`; };
 $('pjxl').onclick=()=>{
   if(!pjRes){ $('pjnote').textContent='Marque as UTs da junta antes de baixar o Excel.'; return; }
