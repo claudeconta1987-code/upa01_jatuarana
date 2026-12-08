@@ -981,7 +981,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
   <section id="plsec">
     <h2>Plano de junções · máx. ipê <span id="plcnt" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
     <p class="src">Conjunto de junções de UTs vizinhas (sem repetir UT) que maximiza o volume de corte de ipê roxo e amarelo, com limite de área líquida por junta. As UTs que não aparecem ficam separadas. Sai da busca entre todas as combinações de até 4 UTs vizinhas.</p>
-    <select id="plsel" class="inp" aria-label="Plano de junções"><option value="cen200">Com cenário Rem. 1 (60–70 cm, nome vulgar ipê) · junta até 200 ha</option><option value="cen250">Com cenário Rem. 1 (60–70 cm, nome vulgar ipê) · junta até 250 ha</option><option value="sem200">Sem cenário · junta até 200 ha</option><option value="sem250">Sem cenário · junta até 250 ha</option></select>
+    <select id="plsel" class="inp" aria-label="Plano de junções"><option value="cen200">Com cenário Rem. 1 (60–70 cm, nome vulgar ipê) · junta até 200 ha</option><option value="cen250">Com cenário Rem. 1 (60–70 cm, nome vulgar ipê) · junta até 250 ha</option><option value="seq200">1º junção (plano sem cenário, até 200 ha) · 2º incorporar Rem. 1 60–70 cm (nome vulgar ipê)</option><option value="seq250">1º junção (plano sem cenário, até 250 ha) · 2º incorporar Rem. 1 60–70 cm (nome vulgar ipê)</option><option value="sem200">Sem cenário · junta até 200 ha</option><option value="sem250">Sem cenário · junta até 250 ha</option></select>
     <label class="chk"><input type="checkbox" id="plon"><span><b>Mostrar juntas no mapa</b> (uma cor por junta)</span></label>
     <div class="brow"><button type="button" class="btn sm" id="plz">Ver todas no mapa</button></div>
     <div class="stats" id="plstats" style="margin-top:8px"></div>
@@ -1536,8 +1536,8 @@ $('pjk_r1').onchange=()=>treesDraw();
 const PLANS={"cen200":[[18,22],[20,24],[21,25],[26,30],[27,31],[33,51],[35,36],[37,42],[38,39],[40,41],[46,47]],"cen250":[[12,17,21],[18,22,23],[20,24],[25,26,30],[31,35],[33,51],[36,37],[38,39,40],[41,42],[46,47]],"sem200":[[18,22],[23,27],[24,25],[26,30],[31,35],[33,51],[38,39],[40,41],[46,47]],"sem250":[[18,21,22],[23,27,31],[24,25],[26,30],[33,51],[35,36,37],[39,40,41],[46,47]]};
 const PLC=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#008b8b','#9a6324','#b30000','#6b8e23','#000080','#e377c2','#17a2b8','#bcbd22','#555555','#d4a017','#2ca02c','#1f77b4','#ff7f0e','#8c564b'];
 const plG=L.layerGroup(); let plT=0, plJ=[];
-function plRun(){ const key=$('plsel').value, cen=key.indexOf('cen')===0, cfg=cen?{a:60,b:70,v:true}:null;
-  const calc=S=>cfg?pjCalc(S,false,cfg).T:pjCalc(S,true).T, sepV=S=>S.reduce((a,u)=>a+calc([u]).v1,0), J=PLANS[key].filter(S=>calc(S).v1-sepV(S)>0.05), inJ=new Set([].concat(...J));
+function plRun(){ const key=$('plsel').value, seq=key.indexOf('seq')===0, cen=key.indexOf('cen')===0||seq, cfg=cen?{a:60,b:70,v:true}:null;
+  const calc=S=>cfg?pjCalc(S,false,cfg).T:pjCalc(S,true).T, sepV=S=>S.reduce((a,u)=>a+calc([u]).v1,0), J=seq?PLANS['sem'+key.slice(3)]:PLANS[key].filter(S=>calc(S).v1-sepV(S)>0.05), inJ=new Set([].concat(...J));
   const base=S=>S.reduce((a,u)=>{ const t=pjCalc([u],true).T; a.c+=t.c1; a.v+=t.v1; return a; },{c:0,v:0});
   const b0=base(PUT); let c1=0, v1=0; plJ=[];
   J.forEach((S,i)=>{ const t=calc(S), b=base(S); c1+=t.c1; v1+=t.v1; plJ.push({i,S,A:t.A,c0:b.c,c1:t.c1,v0:b.v,v1:t.v1,ex:t.v1-sepV(S)}); });
