@@ -879,6 +879,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
 #secnav button{flex:none;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 13px;font:600 12px var(--font-body);cursor:pointer;white-space:nowrap}
 #secnav button:hover,#secnav button:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .side>section{scroll-margin-top:58px}
+.pltip{background:rgba(255,255,255,.92);border:1px solid #333;border-radius:6px;font:700 11px system-ui,sans-serif;color:#111;padding:1px 5px;box-shadow:none}.pltip:before{display:none}
 @media (pointer:coarse){#secnav button{padding:9px 15px;font-size:13px}}
 @media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){.side>section{scroll-margin-top:122px}}
 @media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){ .app.half .side{transform:none;height:46vh;height:46dvh} .app.half .leaflet-bottom{bottom:calc(46dvh + 6px)} .app.half .chip{top:8px} }
@@ -976,6 +977,16 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="brow"><button type="button" class="btn sm" id="smpz">Ver todas no mapa</button></div>
     <div class="tw" style="max-height:300px;overflow:auto;margin-top:6px"><table id="smptbl"><thead><tr><th>Amostra</th><th>Nº árvore</th><th>Espécie</th><th>DAP</th><th>m³</th></tr></thead><tbody></tbody></table></div>
     <div class="src" style="margin-top:4px">Toque numa linha para ir até a árvore. Coordenadas e UTM completas nas planilhas de amostras.</div>
+  </section>
+  <section id="plsec">
+    <h2>Plano de junções · máx. ipê <span id="plcnt" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
+    <p class="src">Conjunto de junções de UTs vizinhas (sem repetir UT) que maximiza o volume de corte de ipê roxo e amarelo, com limite de área líquida por junta. As UTs que não aparecem ficam separadas. Sai da busca entre todas as combinações de até 4 UTs vizinhas.</p>
+    <select id="plsel" class="inp" aria-label="Plano de junções"><option value="cen200">Com cenário Rem. 1 (60–70 cm) · junta até 200 ha</option><option value="cen250">Com cenário Rem. 1 (60–70 cm) · junta até 250 ha</option><option value="sem200">Sem cenário · junta até 200 ha</option><option value="sem250">Sem cenário · junta até 250 ha</option></select>
+    <label class="chk"><input type="checkbox" id="plon"><span><b>Mostrar juntas no mapa</b> (uma cor por junta)</span></label>
+    <div class="brow"><button type="button" class="btn sm" id="plz">Ver todas no mapa</button></div>
+    <div class="stats" id="plstats" style="margin-top:8px"></div>
+    <div class="tw" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pltbl"><thead><tr><th>Junta</th><th>UTs</th><th>Área ha</th><th>Ipê de corte: atual → plano</th><th>Ganho m³</th><th title="Quanto vem só de juntar, sem contar o cenário nas UTs separadas">Só da junção m³</th></tr></thead><tbody></tbody></table></div>
+    <div class="src" id="plnote" style="margin-top:6px"></div>
   </section>
   <section id="projsec">
     <h2>Projeção de remanescentes · IPÊ <span id="pjcnt" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
@@ -1522,6 +1533,29 @@ function r1Run(){ const cfg=pjR1Cfg(), st=$('r1stats'), tb=$('r1tbl'), nt=$('r1n
   if(typeof chipUpd==='function'&&CH.n!=null) chipUpd(); treesDraw(); }
 ['pjr1','pjr1a','pjr1b','pjr1v','pjr1j','r1uts'].forEach(id=>{ const f=()=>{ clearTimeout(r1T); r1T=setTimeout(()=>{ r1Run(); pjRun(); },id==='r1uts'||id==='pjr1a'||id==='pjr1b'?350:0); }; $(id).onchange=f; if(id!=='pjr1'&&id!=='pjr1v'&&id!=='pjr1j') $(id).oninput=f; });
 $('pjk_r1').onchange=()=>treesDraw();
+const PLANS={"cen200":[[1,5,9],[2,3],[4,8],[6,10],[11,16],[13,14,23],[15,49],[17,21],[18,22],[19,48],[24,45],[26,30],[27,31],[33,51],[34,35],[37,42],[38,39],[40,41],[46,47]],"cen250":[[12,17,21],[18,22],[19,48],[24,45],[25,26,30],[27,31,32],[33,51],[34,35],[37,42],[39,40,41],[46,47]],"sem200":[[18,22],[23,27],[24,25],[26,30],[31,35],[33,51],[38,39],[40,41],[46,47]],"sem250":[[18,21,22],[23,27,31],[24,25],[26,30],[33,51],[35,36,37],[39,40,41],[46,47]]};
+const PLC=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#008b8b','#9a6324','#b30000','#6b8e23','#000080','#e377c2','#17a2b8','#bcbd22','#555555','#d4a017','#2ca02c','#1f77b4','#ff7f0e','#8c564b'];
+const plG=L.layerGroup(); let plT=0, plJ=[];
+function plRun(){ const key=$('plsel').value, cen=key.indexOf('cen')===0, cfg=cen?{a:60,b:70,v:false}:null;
+  const calc=S=>cfg?pjCalc(S,false,cfg).T:pjCalc(S,true).T, sepV=S=>S.reduce((a,u)=>a+calc([u]).v1,0), J=PLANS[key].filter(S=>calc(S).v1-sepV(S)>0.05), inJ=new Set([].concat(...J));
+  const base=S=>S.reduce((a,u)=>{ const t=pjCalc([u],true).T; a.c+=t.c1; a.v+=t.v1; return a; },{c:0,v:0});
+  const b0=base(PUT); let c1=0, v1=0; plJ=[];
+  J.forEach((S,i)=>{ const t=calc(S), b=base(S); c1+=t.c1; v1+=t.v1; plJ.push({i,S,A:t.A,c0:b.c,c1:t.c1,v0:b.v,v1:t.v1,ex:t.v1-sepV(S)}); });
+  let sc=0, sv=0; PUT.forEach(u=>{ if(inJ.has(u)) return; const t=calc([u]); c1+=t.c1; v1+=t.v1; sc+=t.c1; sv+=t.v1; });
+  const sg=x=>x>0?'+':x<0?'−':'', tile=(b,t)=>`<div class="stat"><b>${b}</b><span>${t}</span></div>`, dv=v1-b0.v, dc=c1-b0.c;
+  $('plstats').innerHTML=tile(`${sg(dv)}${f1(Math.abs(dv))} m³`,`volume de corte de ipê: ${f1(b0.v)} → ${f1(v1)} m³`)+tile(`${sg(dc)}${f0(Math.abs(dc))} árv.`,`árvores de corte de ipê: ${f0(b0.c)} → ${f0(c1)}`)+tile(String(J.length),`juntas · ${inJ.size} UTs juntadas, ${PUT.length-inJ.size} separadas`)+tile(cen?'sim':'não',cen?`cenário Rem. 1 também nas ${PUT.length-inJ.size} UTs separadas: ${f1(sv)} m³ · ${f0(sc)} árv.`:'cenário Rem. 1 desligado neste plano');
+  $('plcnt').textContent='('+J.length+' juntas · '+(dv>=0?'+':'−')+f1(Math.abs(dv))+' m³)';
+  plJ.sort((a,b)=>(b.v1-b.v0)-(a.v1-a.v0)); plJ.forEach((j,n)=>j.n=n+1);
+  $('pltbl').querySelector('tbody').innerHTML=plJ.map(j=>`<tr data-i="${j.i}" style="cursor:pointer"><td><b style="color:${PLC[j.i%PLC.length]}">■</b> J${j.n}</td><td>${j.S.map(u=>String(u).padStart(2,'0')).join(' + ')}</td><td>${f0(j.A)}</td><td>${f0(j.c0)} → <b>${f0(j.c1)}</b></td><td><b>${sg(j.v1-j.v0)}${f1(Math.abs(j.v1-j.v0))}</b></td><td>${sg(j.ex)}${f1(Math.abs(j.ex))}</td></tr>`).join('');
+  $('plnote').textContent='Ganho: junta comparada com as mesmas UTs separadas e sem cenário. "Só da junção": junta comparada com as mesmas UTs separadas e com o mesmo cenário. Juntas que não somam nada em relação às UTs separadas ficam de fora. Toque numa linha para abrir a junta na projeção (seção abaixo) e ver as árvores que mudam.';
+  plDraw(); }
+function plDraw(){ plG.clearLayers(); if(!$('plon').checked){ if(map.hasLayer(plG)) map.removeLayer(plG); return; } if(!map.hasLayer(plG)) plG.addTo(map);
+  plJ.forEach(j=>{ const c=PLC[j.i%PLC.length]; let best=null, ba=-1; D.uts.forEach(u=>{ const n=parseInt(u.ut,10); if(!j.S.includes(n)) return; const pg=L.polygon(u.p.map(p=>p.map(r=>r.map(ll))),{color:c,weight:3,opacity:.95,fillColor:c,fillOpacity:.22,interactive:false}); pg.addTo(plG); const a=pg.getBounds(); const ar=(a.getNorth()-a.getSouth())*(a.getEast()-a.getWest()); if(ar>ba){ ba=ar; best=pg; } });
+    if(best) best.bindTooltip('J'+j.n+' · UT '+j.S.join('+'),{permanent:true,direction:'center',className:'pltip'}); }); }
+$('plsel').onchange=plRun; $('plon').onchange=plDraw;
+$('plz').onclick=()=>{ $('plon').checked=true; plDraw(); const b=plG.getLayers().length?L.featureGroup(plG.getLayers()).getBounds():null; if(b&&b.isValid()) map.fitBounds(b.pad(0.05)); };
+$('pltbl').querySelector('tbody').onclick=e=>{ const tr=e.target.closest('tr'); if(!tr) return; const j=plJ.find(x=>x.i===+tr.dataset.i); if(!j) return; pjSet.clear(); j.S.forEach(u=>pjSet.add(u)); pjRun(); const ls=[]; D.uts.forEach(u=>{ if(j.S.includes(parseInt(u.ut,10))) ls.push(L.polygon(u.p.map(p=>p.map(r=>r.map(ll))))); }); const b=L.featureGroup(ls).getBounds(); if(b.isValid()) map.fitBounds(b.pad(0.15)); };
+setTimeout(plRun,0);
 $('pjgrid').innerHTML=PUT.map(u=>`<button type="button" class="utc" data-u="${u}" aria-pressed="false">${String(u).padStart(2,'0')}</button>`).join('');
 $('pjgrid').onclick=e=>{ const b=e.target.closest('.utc'); if(!b) return; const u=+b.dataset.u; if(pjSet.has(u)) pjSet.delete(u); else pjSet.add(u); pjRun(); };
 $('pjtxt').oninput=e=>{ const s=new Set(); String(e.target.value).split(/[,;\s]+/).forEach(t=>{ const m=t.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/); if(!m) return; let a=+m[1], b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a]; for(let u=a;u<=b;u++) if(PUT.includes(u)) s.add(u); }); pjSet.clear(); s.forEach(u=>pjSet.add(u)); pjRun(); };
@@ -1956,7 +1990,7 @@ window.__map=map;
   // ao desenhar ou medir no celular, a gaveta recolhe para liberar o mapa
   new MutationObserver(()=>{ if(mq.matches&&(document.body.classList.contains('drawing')||document.body.classList.contains('measuring'))) setOpen(false); }).observe(document.body,{attributes:true,attributeFilter:['class']});
   const nav=document.createElement('nav'); nav.id='secnav'; nav.setAttribute('aria-label','Seções do painel');
-  [['laysec','Camadas'],['treesec','Árvores'],['r1sec','Cenário Rem. 1'],['smpsec','Amostras'],['projsec','Projeção'],['drawsec','Estradas'],['corsec','Corredor']].forEach(([id,t])=>{ const sec=$(id); if(!sec||sec.hidden) return; const b=document.createElement('button'); b.type='button'; b.textContent=t;
+  [['laysec','Camadas'],['treesec','Árvores'],['r1sec','Cenário Rem. 1'],['smpsec','Amostras'],['plsec','Plano de junções'],['projsec','Projeção'],['drawsec','Estradas'],['corsec','Corredor']].forEach(([id,t])=>{ const sec=$(id); if(!sec||sec.hidden) return; const b=document.createElement('button'); b.type='button'; b.textContent=t;
     b.onclick=()=>{ if(sec.classList.contains('collapsed')) sec.querySelector(':scope>h2').click(); if(mq.matches&&lv<2) setLevel(2); setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),mq.matches&&lv<2?320:30); }; nav.appendChild(b); });
   sb.after(nav); const navTop=()=>{ nav.style.top=(mq.matches?sb.offsetHeight-4:0)+'px'; }; navTop(); window.addEventListener('resize',navTop); mq.addEventListener&&mq.addEventListener('change',navTop);
   $('sidetoggle').onclick=()=>{ app.classList.toggle('side-hidden'); setTimeout(()=>map.invalidateSize(),280); };
