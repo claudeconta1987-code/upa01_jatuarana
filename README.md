@@ -19,3 +19,11 @@ Mapa interativo (arquivo único, `index.html`) com árvores de corte e remanesce
 ## Projeção de remanescentes (juntar UTs)
 
 Painel "Projeção de remanescentes · IPÊ" (só IPÊ ROXO e IPÊ AMARELO, nome comercial): marque UTs (ou digite `1-4, 7`) para tratá-las como uma só unidade de manejo. A regra é a da planilha (R2 por UT + espécie) aplicada à junta: densidade = indivíduos acima do DMC ÷ área sem APP; "Pouco abundante"/"Rara" retêm todas; "Normal" retém o maior entre % mínimo × indivíduos e piso × área; ficam as de menor DAP. O mapa destaca o que muda (círculo verde = passa a Corte, estrela vermelha = passa a Rem. 2), há sugestão de UTs vizinhas, busca das melhores junções de vizinhas (até N UTs) e exportação em Excel. Com uma UT só, a projeção reproduz exatamente o estado atual. É simulação: não altera os dados.
+
+## Estradas desenhadas: salvamento e trabalho em duas pessoas
+
+Os traços ficam no navegador e são gravados em `estradas_upa01.json` (botão Token + "Salvar no GitHub"). O salvamento **mescla** com o que já está no GitHub em vez de sobrescrever: linhas que só a outra pessoa mexeu vêm do GitHub, as suas ficam suas, e se as duas pessoas criarem o mesmo nome (ex.: P19) a sua é renumerada. Se as duas alterarem a mesma linha, vale a deste navegador e o aviso mostra qual. A página confere o GitHub a cada 60 s e ao voltar para a aba, e mostra um aviso quando chega alteração de outra pessoa. Nenhum commit é criado se nada mudou de verdade.
+
+## Árvores sem coordenada
+
+O inventário consolidado tem 4 árvores sem latitude/longitude (3 de Corte, 17,2 m³, e 1 de Rem. 2). Elas estão na planilha, mas não aparecem no mapa, então o mapa soma 14.370 de corte (94.476 m³) contra 14.373 (94.494 m³) do inventário.

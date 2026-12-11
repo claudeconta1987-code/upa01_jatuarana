@@ -695,6 +695,10 @@ button:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(
 .lg{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;font-size:13px}
 .lg i{display:block;height:5px;border-radius:3px}
 .lg .n{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.lg .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #123;margin:0;vertical-align:-1px}
+.rbg{background:conic-gradient(#e6194b,#f58231,#ffe119,#3cb44b,#17becf,#911eb4,#e6194b)!important}
+.rbt{background:conic-gradient(#e6194b,#f58231,#ffe119,#3cb44b,#17becf,#911eb4,#e6194b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.covt{background:linear-gradient(90deg,#00c26e 50%,#ffe600 50%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0;cursor:pointer}
 .chk input{margin:0;accent-color:var(--accent)}
 .chk .n{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
@@ -716,7 +720,7 @@ td.hi{color:#d6453d;font-weight:600}
 .elev .bands{display:flex;height:14px;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
 .elev .bands i{display:block;min-width:0}
 .elev .bar{height:10px;border-radius:3px;border:1px solid var(--line)}
-.elev .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.elev .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums} .elev .lab span:last-child{white-space:nowrap;margin-left:8px}
 .nosat .leaflet-tooltip.ut{color:#1d2a22;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .leaflet-popup-content{font:13px/1.5 var(--font-body);margin:12px 14px}
 .leaflet-popup-content b{font:600 15px var(--font-head)}
@@ -735,6 +739,7 @@ td.hi{color:#d6453d;font-weight:600}
 .drawing #map{cursor:crosshair}
 .drawing .leaflet-interactive{cursor:crosshair}
 .dlive{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:18px;font-variant-numeric:tabular-nums}
+#ghtoast{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:3000;max-width:min(92vw,560px);padding:10px 14px;border-radius:12px;background:#12261b;color:#fff;font:600 13px/1.4 var(--font-body);box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:pointer}#ghtoast[hidden]{display:none}
 .inp{width:100%;font:inherit;font-size:12.5px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-top:8px}
 .nf{margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg)}
 .nf summary{cursor:pointer;font:600 12.5px/1.3 var(--font-body);color:var(--fg)}
@@ -841,7 +846,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
 #sidetoggle svg{width:18px;height:18px}
 #sheetbtn{display:none}
 @media (max-width:1000px) and (min-width:701px){.app{grid-template-columns:clamp(290px,40vw,380px) minmax(0,1fr)}}
-@media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){
+@media (max-width:700px) and (min-height:501px), (max-width:900px) and (orientation:portrait){
   html,body{height:100%;overflow:hidden;overflow:clip}
   .app,.app.side-hidden{display:block;height:100vh;height:100dvh;position:relative;overflow:hidden;overflow:clip}
   .mapwrap{position:absolute;inset:0;height:auto;min-height:0}
@@ -865,24 +870,28 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
   .dhist{height:92px}
   .rng{height:30px}
 }
-@media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){.sr{flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .chk{flex:1 1 100%;font-size:14px}.sr .chk .n{font-size:12px}.sr .cap{flex:1 1 0;width:auto;min-width:0;min-height:34px;padding:2px 8px}.spl{max-height:min(52vh,420px)}}
+@media (max-width:700px) and (min-height:501px), (max-width:900px) and (orientation:portrait){.sr{flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .chk{flex:1 1 100%;font-size:14px}.sr .chk .n{font-size:12px}.sr .cap{flex:1 1 0;width:auto;min-width:0;min-height:34px;padding:2px 8px}.spl{max-height:min(52vh,420px)}}
 @media (max-width:420px){.seg button{font-size:13px;padding:10px 2px;line-height:1.2}.stats{grid-template-columns:repeat(2,minmax(0,1fr))} .brow{gap:8px}}
 @media (min-width:1600px){.app{grid-template-columns:clamp(440px,27vw,560px) minmax(0,1fr)}.side{zoom:1.15}}
 @media (min-width:2200px){.app{grid-template-columns:clamp(560px,25vw,800px) minmax(0,1fr)}.side{zoom:1.45}}
-@media (max-height:500px) and (pointer:coarse){.side,.app.side-hidden .side{height:92vh;height:92dvh}.chip{max-width:44vw}}
+@media (max-height:500px) and (pointer:coarse){.chip{max-width:44vw}}
+/* celular na horizontal: painel lateral estreito + cabeçalho compacto, para sobrar mapa */
+@media (max-height:500px){.app{grid-template-columns:clamp(250px,42vw,340px) minmax(0,1fr)}.side{padding:8px 10px 16px;gap:10px}.logo{height:30px;margin:0 0 6px;padding:2px 6px}h1{font-size:17px;margin:0 0 2px}.leaflet-bottom{bottom:0}}
 .seg button{white-space:nowrap}
 .chk .n{white-space:nowrap}
 @media (max-width:700px){.side,.app.side-hidden .side{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.leaflet-bottom{bottom:calc(62px + env(safe-area-inset-bottom))}}
 @media (min-width:701px) and (max-width:1100px){.seg button{font-size:12px;padding:8px 2px}.chk .n{white-space:nowrap}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:19px}}
-#secnav{position:sticky;top:0;z-index:4;display:flex;flex:none;min-height:46px;box-sizing:border-box;gap:6px;overflow-x:auto;padding:8px 0;margin:0 0 8px;background:var(--surface);border-bottom:1px solid var(--line);scrollbar-width:none}
+#secnav{position:sticky;top:0;z-index:4;display:flex;flex:none;min-height:46px;box-sizing:border-box;gap:6px;overflow-x:auto;padding:8px 14px;margin:0 -14px 8px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
 #secnav::-webkit-scrollbar{display:none}
 #secnav button{flex:none;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 13px;font:600 12px var(--font-body);cursor:pointer;white-space:nowrap}
 #secnav button:hover,#secnav button:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .side>section{scroll-margin-top:58px}
 .pltip{background:rgba(255,255,255,.92);border:1px solid #333;border-radius:6px;font:700 11px system-ui,sans-serif;color:#111;padding:1px 5px;box-shadow:none}.pltip:before{display:none}
 @media (pointer:coarse){#secnav button{padding:9px 15px;font-size:13px}}
-@media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){.side>section{scroll-margin-top:122px}}
-@media (max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse){ .app.half .side{transform:none;height:46vh;height:46dvh} .app.half .leaflet-bottom{bottom:calc(46dvh + 6px)} .app.half .chip{top:8px} }
+@media (max-width:700px) and (min-height:501px), (max-width:900px) and (orientation:portrait){#secnav{padding:8px 12px;margin:0 -12px 8px}}
+@media (max-height:500px){#secnav{padding:6px 10px;margin:0 -10px 6px;min-height:40px}}
+@media (max-width:700px) and (min-height:501px), (max-width:900px) and (orientation:portrait){.side>section{scroll-margin-top:122px}}
+@media (max-width:700px) and (min-height:501px), (max-width:900px) and (orientation:portrait){ .app.half .side{transform:none;height:46vh;height:46dvh} .app.half .leaflet-bottom{bottom:calc(46dvh + 6px)} .app.half .chip{top:8px} }
 @media (max-width:700px){ .chip{max-width:min(86vw,320px)} .pjr1 .brow{flex-wrap:wrap} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -921,6 +930,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
      <label class="chk" id="r2trow" style="margin-left:22px"><input type="checkbox" id="tr2t" checked><span><b class="sw" id="sw_t" style="color:#999">▲</b> Rem. 2 de IPÊ com outro nome vulgar <span class="n" id="r2tn"></span></span></label>
     <label class="chk" style="margin-top:4px"><input type="checkbox" id="tdap"><span><b>Mostrar o DAP (cm)</b> ao lado de cada árvore <span class="n" id="tdapn"></span></span></label>
      <div class="src" id="r2stat" style="margin:0 0 6px"></div>
+     <div class="src" style="margin:0 0 6px">Fora do mapa por falta de coordenada no inventário: 3 de Corte (17,2 m³: UT 1 nº 154 · UT 6 nº 5195 · UT 7 nº 5933) e 1 de Rem. 2 (UT 3 nº 2933). Total do inventário: 14.373 de corte · 94.494 m³.</div>
     <h3 style="margin:12px 0 0;font:600 11px/1 var(--font-body);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)">Filtrar por nome <span style="font-weight:400;text-transform:none;letter-spacing:0">(marque um ou mais)</span></h3>
     <details class="nf" id="dnc"><summary>Nome comercial <span class="n" id="ncs"></span></summary>
       <input class="inp" type="search" id="fnc" placeholder="Buscar na lista…" aria-label="Buscar nome comercial" autocomplete="off">
@@ -956,7 +966,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <p class="src">Análise própria, <b>não precisa juntar UTs</b>: cada UT é calculada separada. Ipês de Remanescente 1 com nome vulgar ipê roxo ou ipê amarelo, na faixa de DAP abaixo, passam a contar como remanescente e liberam para o corte ipês de Rem. 2 de DAP maior. Simulação: não altera os dados nem as somas do mapa. Depende de a norma aceitar esse uso.</p>
     <div class="pjr1" style="margin:6px 0 8px;padding:8px 10px;border:2px solid var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 6%,transparent)">
       <label class="chk" style="padding-top:0"><input type="checkbox" id="pjr1"><span><b>Ativar cenário</b> (contar ipês de Rem. 1 como remanescente)</span></label>
-      <div class="brow" style="align-items:center;margin:2px 0 4px 22px;gap:6px">DAP de <input type="number" class="inp" id="pjr1a" value="60" min="0" max="200" step="1" style="width:56px"> a <input type="number" class="inp" id="pjr1b" value="70" min="1" max="200" step="1" style="width:56px"> cm <span class="src">(até o DAP menor que o limite superior)</span></div>
+      <div class="brow" style="align-items:center;margin:2px 0 4px 22px;gap:6px">DAP de <input type="number" class="inp" id="pjr1a" aria-label="DAP mínimo em cm" value="60" min="0" max="200" step="1" style="width:56px"> a <input type="number" class="inp" id="pjr1b" aria-label="DAP máximo em cm (exclusivo)" value="70" min="1" max="200" step="1" style="width:56px"> cm <span class="src">(até o DAP menor que o limite superior)</span></div>
       <label class="chk" style="margin-left:22px"><input type="checkbox" id="pjr1v" checked><span>só árvores com nome vulgar IPÊ ROXO / IPÊ AMARELO (padrão)</span></label>
       <input class="inp" type="text" id="r1uts" placeholder="UTs do cenário (vazio = todas), ex.: 1-4, 7, 12" aria-label="UTs do cenário" autocomplete="off" style="margin:4px 0 0 22px;width:calc(100% - 22px)">
       <label class="chk" style="margin-left:22px"><input type="checkbox" id="pjr1j" checked><span>usar também na projeção de UTs juntas (seção abaixo)</span></label>
@@ -964,7 +974,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <label class="chk" id="pjk_r1row"><input type="checkbox" id="pjk_r1" checked><span><b style="color:#00a8ff;font-size:14px;line-height:1">◆</b> Mostrar no mapa as árvores de Rem. 1 → Rem. 2, com DAP em cm <span id="pjk_r1n"></span></span></label>
     <div class="brow"><button type="button" class="btn sm" id="pjr1z" title="Aproxima o mapa nas árvores do cenário">Ver essas árvores no mapa</button></div>
     <div class="stats" id="r1stats" style="margin-top:8px"></div>
-    <div class="tw" style="max-height:300px;overflow:auto;margin-top:6px"><table id="r1tbl" hidden><thead><tr><th>UT</th><th title="Ipês de Rem. 1 na faixa de DAP">Rem. 1 na faixa</th><th title="Árvores de corte de ipê: atual → cenário">Corte atual → cenário</th><th>Ganho m³</th></tr></thead><tbody></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Ipês de Rem. 1 por UT" style="max-height:300px;overflow:auto;margin-top:6px"><table id="r1tbl" hidden><thead><tr><th>UT</th><th title="Ipês de Rem. 1 na faixa de DAP">Rem. 1 na faixa</th><th title="Árvores de corte de ipê: atual → cenário">Corte atual → cenário</th><th>Ganho m³</th></tr></thead><tbody></tbody></table></div>
     <div class="src" id="r1note" style="margin-top:6px"></div>
   </section>
   <section id="smpsec">
@@ -975,7 +985,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <label class="chk" style="margin-left:22px"><input type="radio" name="smpset" value="b"><span>Com cenário Rem. 1 (60–70 cm, nome vulgar ipê) · <span id="smpnb"></span></span></label>
     <label class="chk" style="margin-left:22px"><input type="checkbox" id="smplab" checked><span>rótulos (amostra · Nº da árvore)</span></label>
     <div class="brow"><button type="button" class="btn sm" id="smpz">Ver todas no mapa</button></div>
-    <div class="tw" style="max-height:300px;overflow:auto;margin-top:6px"><table id="smptbl"><thead><tr><th>Amostra</th><th>Nº árvore</th><th>Espécie</th><th>DAP</th><th>m³</th></tr></thead><tbody></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Amostras de ipê por UT" style="max-height:300px;overflow:auto;margin-top:6px"><table id="smptbl"><thead><tr><th>Amostra</th><th>Nº árvore</th><th>Espécie</th><th>DAP</th><th>m³</th></tr></thead><tbody></tbody></table></div>
     <div class="src" style="margin-top:4px">Toque numa linha para ir até a árvore. Coordenadas e UTM completas nas planilhas de amostras.</div>
   </section>
   <section id="plsec">
@@ -985,7 +995,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <label class="chk"><input type="checkbox" id="plon"><span><b>Mostrar juntas no mapa</b> (uma cor por junta)</span></label>
     <div class="brow"><button type="button" class="btn sm" id="plz">Ver todas no mapa</button></div>
     <div class="stats" id="plstats" style="margin-top:8px"></div>
-    <div class="tw" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pltbl"><thead><tr><th>Junta</th><th>UTs</th><th>Área ha</th><th>Ipê de corte: atual → plano</th><th>Ganho m³</th><th title="Quanto vem só de juntar, sem contar o cenário nas UTs separadas">Só da junção m³</th></tr></thead><tbody></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Plano de junções" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pltbl"><thead><tr><th>Junta</th><th>UTs</th><th>Área ha</th><th>Ipê de corte: atual → plano</th><th>Ganho m³</th><th title="Quanto vem só de juntar, sem contar o cenário nas UTs separadas">Só da junção m³</th></tr></thead><tbody></tbody></table></div>
     <div class="src" id="plnote" style="margin-top:6px"></div>
   </section>
   <section id="projsec">
@@ -1007,7 +1017,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     </div>
     <div class="stats" id="pjstats" style="margin-top:8px"></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="pjall"><span>Mostrar também quando não há mudança nem restrição</span></label>
-    <div class="tw" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pjtbl"><thead><tr><th>Espécie · indivíduos acima do DMC</th><th title="Classe da espécie na junta (hoje = UTs separadas)">Classe na junta</th><th title="Remanescente 2: atual → projetado, e efeito no corte">Rem. 2 (atual → junta)</th></tr></thead><tbody></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Projeção por espécie" style="max-height:340px;overflow:auto;margin-top:6px"><table id="pjtbl"><thead><tr><th>Espécie · indivíduos acima do DMC</th><th title="Classe da espécie na junta (hoje = UTs separadas)">Classe na junta</th><th title="Remanescente 2: atual → projetado, e efeito no corte">Rem. 2 (atual → junta)</th></tr></thead><tbody></tbody></table></div>
     <div class="src" id="pjnote" style="margin-top:6px"></div>
   </section>
   <section id="drawsec">
@@ -1047,7 +1057,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <p class="src" id="chint">Desenhe uma estrada: as árvores de corte a até 300 m de cada lado entram aqui, com o volume por espécie. Onde os buffers se cruzam, a árvore vai só para a estrada mais próxima (sem contar duas vezes). A seleção de espécies acima também vale.</p>
     <select class="inp" id="cscope" aria-label="Escopo do corredor" style="margin-top:0"></select>
     <div class="stats" id="cstats" style="margin-top:10px"></div>
-    <div class="tw" style="max-height:320px;overflow:auto;margin-top:10px"><table id="ctbl"><thead><tr><th>Espécie</th><th>Árv.</th><th>m³</th><th>%</th></tr></thead><tbody></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Resumo por espécie" style="max-height:320px;overflow:auto;margin-top:10px"><table id="ctbl"><thead><tr><th>Espécie</th><th>Árv.</th><th>m³</th><th>%</th></tr></thead><tbody></tbody></table></div>
     <div class="brow"><button type="button" class="btn pri" id="cxlsx">Baixar Excel (.xlsx)</button><button type="button" class="btn" id="ccsv">Baixar CSV (todas as árvores)</button><button type="button" class="btn" id="ccsvs">CSV resumo por espécie</button><button type="button" class="btn" id="cxsp">Excel: resumo de volume por espécie</button></div>
     <div class="src" id="ccsvn" style="margin-top:4px"></div>
   </section>
@@ -1062,6 +1072,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
 </aside>
 <main class="mapwrap"><div id="map"></div><div class="chip" id="chip" hidden aria-live="polite"></div><button type="button" id="sidetoggle" title="Mostrar/ocultar painel" aria-label="Mostrar ou ocultar o painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></main>
 </div>
+<div id="ghtoast" role="status" aria-live="polite" hidden title="Toque para fechar" onclick="this.hidden=true"></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
  * (c) 2010-2023 Vladimir Agafonkin, (c) 2010-2011 CloudMade
@@ -1276,10 +1287,10 @@ function treesDraw(){
   if(tcv.width!==sz.x*dpr||tcv.height!==sz.y*dpr){ tcv.width=sz.x*dpr; tcv.height=sz.y*dpr; tcv.style.width=sz.x+'px'; tcv.style.height=sz.y+'px'; }
   L.DomUtil.setPosition(tcv,map.containerPointToLayerPoint([0,0]));
   const g=tcv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,sz.x,sz.y);
-  const z=map.getZoom(), RZ=[[12,1.3],[13,1.6],[14,2.6],[15,4],[16,5.2],[17,6.5]]; let rad=RZ[RZ.length-1][1]; if(z<=RZ[0][0]) rad=RZ[0][1]; else for(let k=1;k<RZ.length;k++) if(z<=RZ[k][0]){ const a=RZ[k-1],b=RZ[k]; rad=a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]); break; } const R=tst.R;
+  const z=map.getZoom(), RZ=[[12,1.3],[13,1.6],[14,2.6],[15,4],[16,5.2],[17,6.5]]; let rad=RZ[RZ.length-1][1]; if(z<=RZ[0][0]) rad=RZ[0][1]; else for(let k=1;k<RZ.length;k++) if(z<=RZ[k][0]){ const a=RZ[k-1],b=RZ[k]; rad=a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0]); break; } const R=tst.R; const VB=map.getBounds().pad(0.12), vx0=VB.getWest(), vx1=VB.getEast(), vy0=VB.getSouth(), vy1=VB.getNorth();   // corte rápido: árvore fora da tela nem é projetada
   const stroke=z>=14.5; g.lineWidth=stroke?1:0; g.strokeStyle='rgba(10,20,15,.85)';
   const batch=(idxs,color,alpha,cov,ring)=>{ g.globalAlpha=alpha; const rr=ring?rad*1.25:rad; g.fillStyle=color; g.beginPath(); let any=false;
-    for(let q=0;q<idxs.length;q++){ const i=idxs[q]; if((TD[i]<=R)!==cov) continue; const r=TR.t[i]; if(!okC[r[2]]||!okV[r[11]]||r[4]<tmin[r[2]]||r[4]>tmax[r[2]]) continue; if(tst.only&&TD[i]>R) continue;
+    for(let q=0;q<idxs.length;q++){ const i=idxs[q]; if((TD[i]<=R)!==cov) continue; const r=TR.t[i]; if(!okC[r[2]]||!okV[r[11]]||r[4]<tmin[r[2]]||r[4]>tmax[r[2]]) continue; if(tst.only&&TD[i]>R) continue; if(r[0]<vx0||r[0]>vx1||r[1]<vy0||r[1]>vy1) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-8||p.y<-8||p.x>sz.x+8||p.y>sz.y+8) continue; g.moveTo(p.x+rr,p.y); g.arc(p.x,p.y,rr,0,6.2832); any=true; }
     if(any){ g.fill(); if(ring){ if(stroke){ g.lineWidth=1.3; g.strokeStyle='#fff'; g.stroke(); } g.lineWidth=stroke?1:0; g.strokeStyle='rgba(10,20,15,.85)'; } else if(stroke) g.stroke(); } };
   if(!tst.on){}
@@ -1288,7 +1299,7 @@ function treesDraw(){
   else { /* todas opacas; as dentro do corredor ganham anel branco e ficam um pouco maiores */
     for(const x of TR.spl){ const k=x[0]; if(!tsel[k]) continue; batch(TBY[k],SPC[k],1,false); if(tst.anySrc) batch(TBY[k],SPC[k],1,true,true); } }
   if(tst.r2&&R2.length){ const ro=rad*1.9, ri=ro*0.45; g.lineWidth=z>=14.5?1:0.7; g.strokeStyle='rgba(10,20,15,.9)'; g.lineJoin='miter'; g.globalAlpha=1;   // Remanescente 2 = estrela de 5 pontas na cor da espécie
-    for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; if(R2T[i]&&tst.r2t===false) continue;
+    for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; if(R2T[i]&&tst.r2t===false) continue; if(r[0]<vx0||r[0]>vx1||r[1]<vy0||r[1]>vy1) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>sz.x+12||p.y>sz.y+12) continue;
       g.beginPath(); if(R2T[i]){ const rt=ro*1.1; for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a)*1+ (q?0:0); q?g.lineTo(X,Y):g.moveTo(X,Y); } }
       else for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro; const X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath();
@@ -1332,11 +1343,32 @@ function treesRecalc(){
 }
 function treesLeg(){
   const onlyMsg=tst.only?`<div class="src" style="margin:0 0 6px;color:var(--accent);font-weight:600">Mostrando só as árvores a ≤${tst.R} m de estrada ativa${tst.anySrc?'':' — nenhuma estrada desenhada ativa (vale só o acesso GPS, se visível)'}.</div>`:'';
-  const cls=tst.mode==='cls'; $('sw_c').style.color=cls?'#1b9e5a':'#999'; $('sw_r').style.color=cls?'#ff7a00':'#999'; $('sw_t').style.color=cls?'#ff7a00':'#999';
+  const m=tst.mode, R=tst.R, showC=tst.on, showR=tst.r2&&R2.length>0, showT=showR&&R2Tn>0&&tst.r2t!==false;
+  // símbolos das caixas de seleção acompanham a cor do modo (antes ficavam cinza em espécie/alcance)
+  const swk={sp:['rbt','rbt','rbt'],cov:['covt','rbt','rbt'],cls:['#1b9e5a','#ff7a00','#ff7a00']}[m];
+  [['sw_c',0],['sw_r',1],['sw_t',2]].forEach(([id,j])=>{ const el=$(id), k=swk[j]; el.classList.remove('rbt','covt'); el.style.color=''; if(k[0]==='#') el.style.color=k; else el.classList.add(k); });
   $('r2trow').style.display=R2Tn?'':'none'; $('r2tn').textContent=R2Tn?'('+R2Tn+')':'';
-  $('tleg').innerHTML=onlyMsg+(tst.mode==='cov'
-   ?`<div class="lg" style="grid-template-columns:22px 1fr"><span><i class="dot" style="background:#00c26e"></i></span><span>a até ${tst.R} m de uma estrada ativa</span></div><div class="lg" style="grid-template-columns:22px 1fr"><span><i class="dot" style="background:#ffe600"></i></span><span>fora do alcance das estradas ativas</span></div>`
-   :cls?'':`<div class="lg" style="grid-template-columns:1fr"><span class="src">Cada cor é uma espécie (veja a lista abaixo).${tst.anySrc?' Árvores maiores (com anel branco no zoom aproximado) estão dentro do corredor das estradas ativas.':''}</span></div>`);
+  // legenda: uma linha por classe visível, com o significado da cor no modo atual
+  const row=(sym,txt)=>`<div class="lg" style="grid-template-columns:22px 1fr"><span>${sym}</span><span>${txt}</span></div>`;
+  const dot=c=>`<i class="dot" style="background:${c}"></i>`, dotRb='<i class="dot rbg"></i>';
+  const star=c=>`<b class="sw" style="color:${c}">★</b>`, tri=c=>`<b class="sw" style="color:${c}">▲</b>`, starRb='<b class="sw rbt">★</b>', triRb='<b class="sw rbt">▲</b>';
+  let L=[];
+  if(m==='sp'){
+    if(showC) L.push(row(dotRb,'<b>Corte</b> · cada cor é uma espécie (lista abaixo)'));
+    if(showR) L.push(row(starRb,'<b>Remanescente 2</b> · cor da espécie'));
+    if(showT) L.push(row(triRb,'<b>Rem. 2 de IPÊ</b> com outro nome vulgar · cor da espécie'));
+    if(showC&&tst.anySrc) L.push(row('<i class="dot" style="background:#999;box-shadow:0 0 0 2px #fff,0 0 0 3px #123"></i>',`anel branco (zoom aproximado): corte a ≤${R} m de estrada ativa`));
+  } else if(m==='cov'){
+    if(showC){ L.push(row(dot('#00c26e'),`<b>Corte</b> a ≤${R} m de uma estrada ativa`)); L.push(row(dot('#ffe600'),`<b>Corte</b> fora do alcance das estradas ativas`)); }
+    if(showR) L.push(row(starRb,'<b>Remanescente 2</b> · mantém a cor da espécie (não entra no alcance)'));
+    if(showT) L.push(row(triRb,'<b>Rem. 2 de IPÊ</b> com outro nome vulgar · cor da espécie'));
+  } else {
+    if(showC) L.push(row(dot('#1b9e5a'),'<b>Corte</b>'));
+    if(showR) L.push(row(star('#ff7a00'),'<b>Remanescente 2</b>'));
+    if(showT) L.push(row(tri('#ff7a00'),'<b>Rem. 2 de IPÊ</b> com outro nome vulgar'));
+  }
+  if(!L.length) L.push(row('','<span class="src">Nenhuma classe visível: Corte e Remanescente 2 estão desligados.</span>'));
+  $('tleg').innerHTML=onlyMsg+L.join('');
 }
 function treesStats(){
   let n=0,v=0,nc=0,vc=0; const R=tst.R;
@@ -1392,8 +1424,8 @@ function spRefresh(){ /* atualiza a lista sem recriá-la (não tira o foco dos c
 const spChanged=()=>{ dapUI(); treesStats(); treesDraw(); if(typeof dr!=='undefined') dRedraw(true); corUI(); };
 $('tmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;tst.mode=b.dataset.m;[...$('tmode').children].forEach(x=>x.setAttribute('aria-pressed',x===b));treesLeg();treesDraw();};
 $('tonly').onchange=e=>{ tst.only=e.target.checked; treesSp(); spChanged(); treesLeg(); };
-$('ton').onchange=e=>{tst.on=e.target.checked;r2UI();treesDraw();};
-$('tr2t').onchange=e=>{ tst.r2t=e.target.checked; treesDraw(); };
+$('ton').onchange=e=>{tst.on=e.target.checked;r2UI();treesLeg();treesDraw();};
+$('tr2t').onchange=e=>{ tst.r2t=e.target.checked; treesLeg(); treesDraw(); };
 $('rr').oninput=e=>{tst.R=+e.target.value;$('rval').textContent=tst.R; TG=null; if(typeof dr!=='undefined'){ dRedraw(); corPreview(); } else treesRecalc(); };
 $('tq').oninput=e=>{tst.q=e.target.value;treesSp();};
 const selC=new Set(), selV=new Set(), cntC=TR.sp.map(()=>[0,0]), cntV=VN.map(()=>[0,0]);
@@ -1427,7 +1459,7 @@ function nameInit(){ nameList('c'); nameList('v'); $('ncs').textContent='· todo
   $('l'+id.slice(1)).onchange=e=>{ const t=e.target; if(t.dataset.k===undefined) return; const k=+t.dataset.k; if(t.checked) sel.add(k); else sel.delete(k); nameFilter(); };
   $(id+'_vis').onclick=()=>{ nameList(kind).forEach(k=>sel.add(k)); nameList(kind); nameFilter(); };
   $(id+'_clr').onclick=()=>{ sel.clear(); $(id).value=''; nameList(kind); nameFilter(); }; });
-$('tr2').onchange=e=>{ tst.r2=e.target.checked; r2UI(); treesDraw(); };
+$('tr2').onchange=e=>{ tst.r2=e.target.checked; r2UI(); treesLeg(); treesDraw(); };
 $('tsp').onchange=e=>{const t=e.target; if(t.dataset.sp===undefined) return; tsel[+t.dataset.sp]=t.checked?1:0; if(tselSnap) tselSnap[+t.dataset.sp]=tsel[+t.dataset.sp]; spChanged();};
 const capNum=v=>{ const c=parseFloat(String(v).replace(',','.')); return isFinite(c)&&c>0?c:0; };
 const capT={}; const deb=(f,key='x')=>{ clearTimeout(capT[key]); capT[key]=setTimeout(f,350); };
@@ -1721,7 +1753,8 @@ $('tsave').onclick=()=>{
   const o={filtro_cap_cm:dapList().map(x=>({especie:x.nome,cap_min_cm:x.cmin,cap_max_cm:x.cmax,dap_min_cm:x.lo,dap_max_cm:x.hi})),distancia_cada_lado_m:R,especies:TR.spl.filter(x=>tsel[x[0]]).map(x=>TR.sp[x[0]]),arvores:n,volume_m3:Math.round(v*10)/10,cobertura_volume_pct:v?Math.round(vc/v*1000)/10:0,
     estradas_desativadas:[...st.off],tracados_desenhados:(typeof dr!=='undefined'?dr.lines.map(x=>({id:x.id,tipo:x.tipo,ativa:!x.off})):[])};
   dl('selecao_especies_UPA01.json',JSON.stringify(o,null,1),'application/json'); };
-map.on('move zoomend resize viewreset',treesDraw);
+let tdRaf=0; const treesDrawRaf=()=>{ if(tdRaf) return; tdRaf=requestAnimationFrame(()=>{ tdRaf=0; treesDraw(); }); };
+map.on('move resize viewreset',treesDrawRaf); map.on('zoomend',()=>{ if(tdRaf){ cancelAnimationFrame(tdRaf); tdRaf=0; } treesDraw(); });
 map.on('zoomanim',e=>{ const sc=map.getZoomScale(e.zoom), off=map._latLngToNewLayerPoint(map.getBounds().getNorthWest(),e.zoom,e.center); L.DomUtil.setTransform(tcv,off,sc); L.DomUtil.setTransform(pcv,off,sc); }); map.on('zoomend',bufUpdate);
 map.on('click',e=>{
   if(rulerOn||(typeof dr!=='undefined'&&dr.on)) return; if(!tst.on&&!tst.r2) return;
@@ -1885,7 +1918,7 @@ $('dclr').onclick=()=>{ if(dr.lines.length&&!window.confirm('Apagar todas as lin
 dButtons(); dRedraw();
 
 /* ===== Gravação no GitHub (arquivo estradas_upa01.json no repositório) ===== */
-var GH={repo:'claudeconta1987-code/upa01_jatuarana',path:'estradas_upa01.json',br:'main',sha:null,tk:'',timer:null,busy:false,again:false,ready:false,loading:false};
+var GH={repo:'claudeconta1987-code/upa01_jatuarana',path:'estradas_upa01.json',br:'main',sha:null,tk:'',timer:null,busy:false,again:false,ready:false,loading:false,etag:null,syncing:false};
 const lsG=k=>{try{return localStorage.getItem(k);}catch(e){return null;}}, lsS=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 GH.tk=lsG('upa01_gh_tk')||''; $('ghauto').checked=lsG('upa01_gh_auto')!=='0';
 const ghUrl='https://api.github.com/repos/'+GH.repo+'/contents/'+GH.path;
@@ -1894,36 +1927,84 @@ const ghMsg=t=>{ $('ghst').textContent=t; };
 const b64=t=>btoa(unescape(encodeURIComponent(t))), unb64=t=>decodeURIComponent(escape(atob(t.replace(/\s/g,''))));
 const hhmm=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 function ghToken(){ const t=window.prompt('Cole o token de acesso do GitHub (fine-grained, só neste repositório, permissão Contents: Read and write).\nFica salvo apenas neste navegador. Deixe em branco para remover.',GH.tk); if(t===null) return; GH.tk=t.trim(); lsS('upa01_gh_tk',GH.tk); ghMsg(GH.tk?'Token salvo neste navegador.':'Token removido.'); if(GH.tk&&lsG('upa01_gh_dirty')==='1') ghSched(); }
-async function ghLoad(manual){
-  try{ ghMsg('Carregando do GitHub…');
-    const r=await fetch(ghUrl+'?ref='+GH.br+'&_='+Date.now(),{headers:ghHead(),cache:'no-store'});
-    if(r.status===404){ GH.sha=null; GH.ready=true; if(dr.lines.length){ lsS('upa01_gh_dirty','1'); ghMsg('Ainda não há arquivo no GitHub. '+dr.lines.length+' linha(s) só neste navegador: clique em Salvar no GitHub.'); } else ghMsg('Nenhum traçado salvo no GitHub ainda.'); return; }
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const j=await r.json(); GH.sha=j.sha; const d=JSON.parse(unb64(j.content||''));
-    if(!manual&&lsG('upa01_gh_dirty')==='1'){ GH.ready=true; ghMsg('Há alterações neste navegador ainda não salvas no GitHub. Clique em Salvar (ou em Carregar para descartá-las).'); return; }
-    GH.loading=true; dr.lines=(d.lines||[]).map(x=>({...x,tipo:tipoNovo(x.tipo)})); dr.n=d.n||dr.lines.length+1; dRedraw(); GH.loading=false; GH.ready=true; lsS('upa01_gh_dirty','0');
-    ghMsg('Carregado do GitHub: '+dr.lines.length+' linha(s)'+(d.updated?' · salvo em '+new Date(d.updated).toLocaleString('pt-BR'):'')+'.');
-  }catch(e){ GH.loading=false; GH.ready=true; ghMsg('Não consegui ler o GitHub ('+e.message+'). Usando o que está neste navegador.'); } }
+/* sincronização com 3 vias: base (última cópia igual ao GitHub) × este navegador × GitHub. Nunca sobrescreve o que outra pessoa salvou. */
+const GBASE='upa01_gh_base', sj=x=>JSON.stringify(x,Object.keys(x).sort()), normL=x=>({...x,tipo:tipoNovo(x.tipo)});
+const lsJ=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } };
+const sameSet=(a,b)=>a.length===b.length&&JSON.stringify(a.map(sj).sort())===JSON.stringify(b.map(sj).sort());
+const ghBase=(lines,n)=>lsS(GBASE,JSON.stringify({n,lines}));
+const ghRemote=d=>{ const L=(d.lines||[]).map(normL); return {n:d.n||L.length+1,lines:L}; };
+function ghApply(lines,n){ GH.loading=true; try{ dr.lines=lines.map(normL); dr.n=n||dr.lines.length+1; dRedraw(); } finally{ GH.loading=false; } }
+function ghDiff(a,b){ const A=new Map(a.map(x=>[x.id,x])), B=new Map(b.map(x=>[x.id,x]));
+  const add=[...B.keys()].filter(k=>!A.has(k)), rem=[...A.keys()].filter(k=>!B.has(k)), mod=[...B.keys()].filter(k=>A.has(k)&&sj(A.get(k))!==sj(B.get(k)));
+  const f=(v,t)=>v.length?v.length+' '+t+' ('+v.slice(0,4).join(', ')+(v.length>4?'…':'')+')':''; return [f(add,add.length>1?'novas':'nova'),f(mod,mod.length>1?'alteradas':'alterada'),f(rem,rem.length>1?'removidas':'removida')].filter(Boolean).join(' · '); }
+function ghMerge(base,local,remote){
+  const B=new Map((base?base.lines:[]).map(x=>[x.id,x])), Lc=new Map(local.lines.map(x=>[x.id,x])), Rm=new Map(remote.lines.map(x=>[x.id,x]));
+  const eq=(a,b)=>(!a&&!b)||(!!a&&!!b&&sj(a)===sj(b)); let n=Math.max(local.n||1,remote.n||1); const out=[], conf=[], ren=[];
+  [...Rm.keys(),...[...Lc.keys()].filter(k=>!Rm.has(k))].forEach(id=>{ const l=Lc.get(id), r=Rm.get(id), b=B.get(id);
+    if(eq(l,r)) { if(l) out.push(l); }
+    else if(eq(l,b)) { if(r) out.push(r); }          // só o GitHub mudou
+    else if(eq(r,b)) { if(l) out.push(l); }          // só este navegador mudou
+    else if(!b&&base&&l&&r){                          // as duas pessoas criaram o mesmo nome: mantém a do GitHub e renumera a local
+      out.push(r); const pre=(id.match(/^\D*/)||[''])[0]||'D'; let nid; do{ nid=pre+String(n++).padStart(2,'0'); }while(Rm.has(nid)||Lc.has(nid)); out.push({...l,id:nid}); ren.push(id+' → '+nid); }
+    else { if(l) out.push(l); conf.push(id); } });  // os dois mexeram na mesma linha: vale a deste navegador, e avisa
+  return {n,lines:out.map(normL),conf,ren}; }
+let ghToastT=null; function ghToast(t){ const el=$('ghtoast'); if(!el) return; el.textContent=t; el.hidden=false; clearTimeout(ghToastT); ghToastT=setTimeout(()=>{ el.hidden=true; },12000); }
+async function ghGet(cond){
+  const h=ghHead(); if(cond&&GH.etag) h['If-None-Match']=GH.etag;
+  const r=await fetch(ghUrl+'?ref='+GH.br+(cond?'':'&_='+Date.now()),{headers:h,cache:'no-store'});
+  if(r.status===304) return {same:true}; if(r.status===404) return {missing:true}; if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json(); return {sha:j.sha,etag:r.headers.get('ETag'),data:JSON.parse(unb64(j.content||''))}; }
+async function ghLoad(manual,silent){
+  if(GH.busy||GH.syncing||(silent&&(dr.on||document.hidden))) return; GH.syncing=true;
+  try{ if(!silent) ghMsg('Carregando do GitHub…');
+    const g=await ghGet(silent&&GH.sha); if(g.same) return;
+    if(g.missing){ GH.sha=null; GH.etag=null; GH.ready=true; if(dr.lines.length){ lsS('upa01_gh_dirty','1'); ghMsg('Ainda não há arquivo no GitHub. '+dr.lines.length+' linha(s) só neste navegador: clique em Salvar no GitHub.'); } else ghMsg('Nenhum traçado salvo no GitHub ainda.'); return; }
+    GH.ready=true; GH.sha=g.sha; GH.etag=g.etag; const d=g.data, R=ghRemote(d), dirty=lsG('upa01_gh_dirty')==='1', before=dr.lines.slice();
+    if(manual||!dirty){
+      if(!sameSet(before,R.lines)||dr.n!==R.n) ghApply(R.lines,R.n); ghBase(R.lines,R.n); lsS('upa01_gh_dirty','0');
+      const df=before.length?ghDiff(before,R.lines):''; ghMsg('Carregado do GitHub: '+dr.lines.length+' linha(s)'+(d.updated?' · salvo em '+new Date(d.updated).toLocaleString('pt-BR'):'')+'.');
+      if(df&&!manual) ghToast('Estradas atualizadas a partir do GitHub (outra pessoa ou outro navegador): '+df+'.');
+    } else {
+      const M=ghMerge(lsJ(GBASE),{n:dr.n,lines:dr.lines},R); if(!sameSet(M.lines,before)||M.n!==dr.n) ghApply(M.lines,M.n); ghBase(R.lines,R.n);
+      const df=ghDiff(before,M.lines), pend=!sameSet(M.lines,R.lines);
+      if(!pend) lsS('upa01_gh_dirty','0');
+      ghMsg(pend?'Mesclado com o que está no GitHub; falta salvar as suas alterações.':'Carregado do GitHub: '+dr.lines.length+' linha(s).');
+      if(df||M.conf.length||M.ren.length) ghToast('Estradas de outra pessoa mescladas com as suas'+(df?': '+df:'')+(M.ren.length?' · renumerada(s): '+M.ren.join(', '):'')+(M.conf.length?' · mesma linha alterada nos dois lados (ficou a sua): '+M.conf.join(', '):'')+'.');
+      if(pend) ghSched();
+    }
+  }catch(e){ GH.ready=true; if(!silent) ghMsg('Não consegui ler o GitHub ('+e.message+'). Usando o que está neste navegador.'); }
+  finally{ GH.syncing=false; if(GH.again){ GH.again=false; ghSched(); } } }
 function ghSched(){ if(!GH||GH.loading||!GH.ready) return; lsS('upa01_gh_dirty','1'); clearTimeout(GH.timer);
   if(!$('ghauto').checked){ ghMsg('Alterações pendentes: clique em Salvar no GitHub.'); return; }
   if(!GH.tk){ ghMsg('Alterações pendentes: falta o token (botão Token) para gravar no GitHub.'); return; }
   ghMsg('Alterações pendentes… salvando em instantes.'); GH.timer=setTimeout(ghPush,2500); }
 async function ghPush(){
   if(!GH.tk){ ghToken(); if(!GH.tk) return; }
-  if(GH.busy){ GH.again=true; return; } GH.busy=true; clearTimeout(GH.timer); ghMsg('Salvando no GitHub…');
+  if(GH.busy||GH.syncing){ GH.again=true; return; } GH.busy=true; clearTimeout(GH.timer); ghMsg('Salvando no GitHub…');
   try{
-    const body={message:'Traçado de estradas UPA 01 ('+dr.lines.length+' linhas)',content:b64(JSON.stringify({updated:new Date().toISOString(),n:dr.n,lines:dr.lines},null,1)),branch:GH.br}; if(GH.sha) body.sha=GH.sha;
-    const put=()=>fetch(ghUrl,{method:'PUT',headers:ghHead(true),body:JSON.stringify(body)});
-    let r=await put();
-    if(r.status===409||r.status===422){ const g=await fetch(ghUrl+'?ref='+GH.br+'&_='+Date.now(),{headers:ghHead(),cache:'no-store'}); if(g.ok){ body.sha=(await g.json()).sha; r=await put(); } }
-    if(r.status===401||r.status===403||r.status===404){ ghMsg('GitHub recusou ('+r.status+'): confira se o token vale para este repositório com Contents: Read and write.'); return; }
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const j=await r.json(); GH.sha=j.content.sha; lsS('upa01_gh_dirty','0'); ghMsg('Salvo no GitHub às '+hhmm()+' · '+dr.lines.length+' linha(s).');
+    for(let t=0;t<3;t++){
+      const g=await ghGet(false), R=g.missing?{n:1,lines:[]}:ghRemote(g.data);       // parte sempre do que está no GitHub agora
+      GH.sha=g.missing?null:g.sha; GH.etag=g.missing?null:g.etag;
+      const before=dr.lines.slice(), M=ghMerge(lsJ(GBASE),{n:dr.n,lines:dr.lines},R);
+      if(!sameSet(M.lines,before)){ ghApply(M.lines,M.n); const df=ghDiff(before,M.lines); ghToast('Antes de salvar, trouxe do GitHub alterações de outra pessoa: '+(df||'renumeração')+(M.ren.length?' · renumerada(s): '+M.ren.join(', '):'')+'.'); }
+      else if(M.n>dr.n) dr.n=M.n;
+      if(!g.missing&&sameSet(M.lines,R.lines)){ ghBase(R.lines,R.n); lsS('upa01_gh_dirty','0'); ghMsg('Já igual ao GitHub às '+hhmm()+' · '+R.lines.length+' linha(s). Nada a salvar.'); return; }   // sem commit à toa
+      const body={message:'Traçado de estradas UPA 01 ('+M.lines.length+' linhas)',content:b64(JSON.stringify({updated:new Date().toISOString(),n:M.n,lines:M.lines},null,1)),branch:GH.br}; if(GH.sha) body.sha=GH.sha;
+      const r=await fetch(ghUrl,{method:'PUT',headers:ghHead(true),body:JSON.stringify(body)});
+      if(r.status===409||r.status===422) continue;                                       // alguém salvou no meio: refaz a mesclagem
+      if(r.status===401||r.status===403||r.status===404){ ghMsg('GitHub recusou ('+r.status+'): confira se o token vale para este repositório com Contents: Read and write.'); return; }
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const j=await r.json(); GH.sha=j.content.sha; GH.etag=null; ghBase(M.lines,M.n); lsS('upa01_gh_dirty','0'); ghMsg('Salvo no GitHub às '+hhmm()+' · '+M.lines.length+' linha(s).'); return;
+    }
+    ghMsg('O GitHub mudou várias vezes durante o salvamento. Tente de novo.');
   }catch(e){ ghMsg('Falha ao salvar ('+e.message+'). As alterações continuam neste navegador.'); }
   finally{ GH.busy=false; if(GH.again){ GH.again=false; ghSched(); } } }
 $('ghsave').onclick=ghPush; $('ghload').onclick=()=>{ if(lsG('upa01_gh_dirty')==='1'&&!window.confirm('Descartar as alterações deste navegador e carregar o que está no GitHub?')) return; ghLoad(true); };
 $('ghtok').onclick=ghToken; $('ghauto').onchange=()=>{ lsS('upa01_gh_auto',$('ghauto').checked?'1':'0'); if($('ghauto').checked&&lsG('upa01_gh_dirty')==='1') ghSched(); };
 ghLoad(false);
+// confere o GitHub sozinho: a cada 60 s e ao voltar para a aba (consulta condicional por ETag: 304 não gasta limite da API)
+const ghPoll=()=>{ if(GH.ready&&!GH.busy&&!GH.syncing&&!dr.on&&!document.hidden) ghLoad(false,true); };
+setInterval(ghPoll,60000); document.addEventListener('visibilitychange',ghPoll); window.addEventListener('focus',ghPoll);
 /* ===== Régua ===== */
 const rl={on:false,pts:[],done:false,cur:null};
 const rlGroup=L.layerGroup().addTo(map), rlLine=L.polyline([],{color:'#00e5ff',weight:3.5,opacity:.95,dashArray:'9 6',interactive:false}), rlGhost=L.polyline([],{color:'#00e5ff',weight:2,opacity:.8,dashArray:'3 6',interactive:false}), rlCur=L.circleMarker([0,0],{radius:3,opacity:0,fillOpacity:0,interactive:false});
@@ -1979,7 +2060,7 @@ window.__map=map;
     h.setAttribute('role','button'); h.tabIndex=0; h.setAttribute('aria-expanded',!sv[id]); if(sv[id]) sec.classList.add('collapsed');
     const tg=()=>{ const c=sec.classList.toggle('collapsed'); h.setAttribute('aria-expanded',!c); sv[id]=c?1:0; try{ localStorage.setItem('upa01_sec',JSON.stringify(sv)); }catch(e){} };
     h.onclick=tg; h.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); tg(); } }; });
-  const app=document.querySelector('.app'), sb=$('sheetbtn'), mq=window.matchMedia('(max-width:700px), (max-width:900px) and (orientation:portrait), (max-height:500px) and (pointer:coarse)');
+  const app=document.querySelector('.app'), sb=$('sheetbtn'), mq=window.matchMedia('(max-width:700px) and (min-height:501px), (max-width:900px) and (orientation:portrait)');
   let lv=0; const LAB=['Painel','Ampliar painel','Recolher painel'];
   const setLevel=n=>{ lv=Math.max(0,Math.min(2,n)); app.classList.toggle('half',lv===1); app.classList.toggle('open',lv===2); sb.setAttribute('aria-expanded',lv>0); sb.querySelector('span').textContent=LAB[lv]; };
   const setOpen=o=>setLevel(o?2:0);
