@@ -749,7 +749,7 @@ td.hi{color:#d6453d;font-weight:600}
 .nl .chk>span:nth-child(2){flex:1}
 .nl .n{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .sw{font-size:14px;line-height:1;display:inline-block;width:1em;text-align:center} .clsleg{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px;align-items:center}
-.ptbox{margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,transparent)} .ptsum{margin:6px 0;padding:9px 11px;border-radius:9px;background:var(--surface);border:1.5px solid #19a35a} .ptsum .big{font:700 20px/1.2 var(--font-head)} .ptsum .big small{font:500 12px var(--font-body);color:var(--muted,#667)} .ptsum .sp{margin-top:6px;font-size:12.5px;line-height:1.45} .ptsum .sp b{font-weight:700}
+.ptbox{margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,transparent)} .ptsum{margin:6px 0;padding:9px 11px;border-radius:9px;background:var(--surface);border:1.5px solid #19a35a} .ptsum .big{font:700 20px/1.2 var(--font-head)} .ptsum .big small{font:500 12px var(--font-body);color:var(--muted,#667)} .ptsum .sp{margin-top:6px;font-size:12.5px;line-height:1.45} .ptsum .sp b{font-weight:700} .ptt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed} .ptt th:nth-child(1){width:40%} .ptt th:nth-child(2){width:24%} .ptt td{overflow-wrap:anywhere} .ptt th{text-align:left;font-weight:600;padding:3px 6px;color:var(--muted,#667)} .ptt td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top} .ptt small{display:block;color:var(--muted,#667);font-size:11.5px}
 .ptv{width:12px;height:12px;border-radius:3px;background:#ff7a00;border:2px solid #fff;box-shadow:0 0 0 1px #7a3b00;cursor:move} .ptv.f{background:#fff;border-color:#ff7a00;cursor:crosshair} body.ptdraw .leaflet-container{cursor:crosshair}
 .utgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px;margin:8px 0}
 .utc{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:5px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
@@ -1773,12 +1773,23 @@ try{ const o=JSON.parse(localStorage.getItem(PTK)||'null'); if(o&&Array.isArray(
 ptUI(); if(pt.rings.length) ptRun();
 
 function ptSum(){ const el=$('ptsum'); if(!el) return; if(!pjReg||!pjRes){ el.hidden=true; el.innerHTML=''; return; }
-  const {T,rows}=pjRes, sg=x=>x>0?'+':x<0?'−':'', cfg=pjR1Cfg(true);
-  if(!rows.length){ el.hidden=false; el.innerHTML='<div class="big">Nenhum ipê acima do DMC dentro do desenho.</div>'; return; }
-  const dc=T.c1-T.c0, dv=T.v1-T.v0;
-  el.hidden=false; el.innerHTML=`<div class="big">${f0(T.c1)} ipê${T.c1===1?'':'s'} para corte <small>· ${f1(T.v1)} m³ · ${f0(T.r1)} ficam como remanescente (Rem. 2)</small></div>
-   <div class="sp">Hoje, nas UTs de origem: ${f0(T.c0)} para corte (${f1(T.v0)} m³) → <b>${sg(dc)}${f0(Math.abs(dc))} árv. · ${sg(dv)}${f1(Math.abs(dv))} m³</b> com o desenho${cfg?` (com o cenário de Rem. 1 ${cfg.a}–${cfg.b} cm)`:''}.</div>`
-   +rows.map(R=>`<div class="sp"><i class="dot" style="background:${SPC2[R.k]}"></i><b>${esc(TR.sp[R.k])}</b>: <b>${f0(R.c1)}</b> para corte (${f1(R.v1)} m³) de ${f0(R.n)} acima do DMC · retém <b>${f0(R.r1)}</b>${R.J==='Normal'?` (exigência: ${f0(R.M)} remanescentes = maior entre % mínimo e piso por área)`:` (espécie “${esc(R.J)}”: retém todas)`} · densidade ${f1(R.G)} árv./100 ha${R.c0!==R.c1?` · hoje ${f0(R.c0)}`:''}</div>`).join('');
+  const {T}=pjRes, sg=x=>x>0?'+':x<0?'−':'', cfg=pjR1Cfg(true), M={}, O={};   // M: ipê com nome vulgar ipê; O: ipê (comercial) com outro nome vulgar
+  const get=(o,k)=>o[k]||(o[k]={n:0,c0:0,r0:0,c1:0,r1:0,toC:0,toR:0,v:0,v1:0,v0:0});
+  for(const i of pjAll){ if(i>=TN+R2.length) continue; const k=Psp[i], vul=Pvn[i]>=0&&VN[Pvn[i]]===TR.sp[k], o=get(vul?M:O,k), cl=pjCls[i], cu=Pcur[i];
+    o.n++; o.v+=Pv[i]; if(cu){ o.r0++; } else { o.c0++; o.v0+=Pv[i]; } if(cl){ o.r1++; } else { o.c1++; o.v1+=Pv[i]; } if(cu&&!cl) o.toC++; if(!cu&&cl) o.toR++; }
+  const R1={}; PJR1.forEach((x,j)=>{ if(pjReg.r1in[j]&&x[3]){ get(R1,x[1]).n++; } });
+  const ks=[...new Set([...Object.keys(M),...Object.keys(O),...Object.keys(R1)])].map(Number).sort((a,b)=>a-b), sum=o=>Object.values(o).reduce((a,x)=>a+x.n,0);
+  const nM=sum(M), nO=sum(O), nR1=sum(R1), c1=Object.values(M).reduce((a,x)=>a+x.c1,0), v1=Object.values(M).reduce((a,x)=>a+x.v1,0), c0=Object.values(M).reduce((a,x)=>a+x.c0,0), v0=Object.values(M).reduce((a,x)=>a+x.v0,0);
+  el.hidden=false;
+  if(!ks.length){ el.innerHTML=`<div class="big">${f1(pjReg.A)} ha <small>de área efetiva</small></div><div class="sp">Nenhum ipê acima do DMC dentro do desenho.</div>`; return; }
+  const dc=c1-c0, dv=v1-v0;
+  el.innerHTML=`<div class="big">${f1(pjReg.A)} ha <small>de área efetiva (sem APP) · ${f0(pjReg.gross)} ha desenhados</small></div>
+   <div class="sp"><b>${f0(nM)} ipês com nome vulgar ipê</b> na seleção (acima do DMC)${nO?` · ${f0(nO)} de ipê comercial com outro nome vulgar (jarana, sapucaia, macacaúba…), que permanecem Rem. 2`:''}${nR1?` · ${f0(nR1)} em Rem. 1 (inventário completo)`:''}.</div>
+   <div class="big" style="margin-top:6px">${f0(c1)} para corte <small>· ${f1(v1)} m³ · hoje ${f0(c0)} (${f1(v0)} m³) → ${sg(dc)}${f0(Math.abs(dc))} árv. · ${sg(dv)}${f1(Math.abs(dv))} m³</small></div>
+   <div class="tw" style="margin-top:6px"><table class="ptt"><thead><tr><th>Ipê (nome vulgar ipê)</th><th title="Classe hoje (UT de origem)">Hoje é</th><th title="Classe com a UT redesenhada">Pode ser</th></tr></thead><tbody>`
+   +ks.filter(k=>M[k]).map(k=>{ const o=M[k]; return `<tr><td><i class="dot" style="background:${SPC2[k]}"></i>${esc(TR.sp[k])}<small><b>${f0(o.n)} na seleção</b> · ${f1(o.v)} m³</small><small>${f1(pjRes.rows.find(R=>R.k===k)?.G||0)} árv./100 ha · ${esc(pjRes.rows.find(R=>R.k===k)?.J||'')}</small></td><td>${f0(o.c0)} Corte<small>${f0(o.r0)} Rem. 2</small></td><td><b>${f0(o.c1)} Corte</b><small>${f0(o.r1)} Rem. 2${o.toC||o.toR?` · ${o.toC?o.toC+' → Corte':''}${o.toC&&o.toR?' · ':''}${o.toR?o.toR+' → Rem. 2':''}`:''}</small></td></tr>`; }).join('')
+   +`</tbody></table></div>`
+   +`<div class="sp">${cfg?`Cenário de Rem. 1 ligado (${cfg.a}–${cfg.b} cm${cfg.v?', só nome vulgar ipê':''}): ${f0(T.s1)} ipê${T.s1===1?'':'s'} de Rem. 1 cobre${T.s1===1?'':'m'} parte da exigência de remanescentes.`:`${f0(nR1)} ipê${nR1===1?'':'s'} de Rem. 1 na seleção: ative o “Cenário Rem. 1” para contá-los como remanescente.`}</div>`;
 }
 
 /* seleção de árvores do corredor (mesma regra do painel): dona = estrada mais próxima, ≤R m, escopo, espécies, DAP/CAP */
