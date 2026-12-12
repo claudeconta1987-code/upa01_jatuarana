@@ -27,3 +27,12 @@ Os traços ficam no navegador e são gravados em `estradas_upa01.json` (botão T
 ## Árvores sem coordenada
 
 O inventário consolidado tem 4 árvores sem latitude/longitude (3 de Corte, 17,2 m³, e 1 de Rem. 2). Elas estão na planilha, mas não aparecem no mapa, então o mapa soma 14.370 de corte (94.476 m³) contra 14.373 (94.494 m³) do inventário.
+
+## UT redesenhada (projeção de ipê com UTs não inteiras)
+
+Na seção **Projeção de remanescentes · IPÊ**, o botão **Desenhar UT** permite traçar no mapa uma UT nova que pegue só parte de UTs vizinhas (clique nos vértices; duplo clique ou Enter conclui a parte; dá para desenhar várias partes; arraste os vértices para ajustar, clique direito apaga). O desenho fica salvo no navegador.
+
+- **Árvores:** só entram as de dentro do desenho. Árvores sem coordenada e indivíduos da planilha (sem posição) entram na proporção da área de cada UT dentro do desenho.
+- **Área efetiva:** soma, por UT de origem, de (fração da UT dentro do desenho × área da UT sem APP da planilha `UT_UPA01_area_APP.xlsx`). Isso supõe a APP distribuída de modo uniforme dentro de cada UT. Se você tiver a área exata do SIG, digite em **Área efetiva** (ha). A parte do desenho fora de qualquer UT entra sem desconto de APP.
+- **Regra:** a mesma da junção de UTs inteiras (planilha: 15% ou 4 árv./100 ha, o que for maior), aplicada ao desenho como se fosse uma UT; o cenário de ipê Rem. 1 e o Excel da projeção também valem para o desenho.
+- Um desenho que coincide com uma UT (ou com uma junção) inteira reproduz exatamente o resultado da projeção por UTs inteiras.
