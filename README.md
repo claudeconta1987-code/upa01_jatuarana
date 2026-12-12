@@ -39,3 +39,12 @@ Na seção **Projeção de remanescentes · IPÊ**, o botão **Desenhar UT** per
 - **Grudar nas UTs (snapping):** ligado por padrão. Ao desenhar ou arrastar um vértice, ele cola no canto de UT mais perto (ou, se não houver canto, na borda), e também nos vértices do próprio desenho. Um círculo azul mostra onde vai grudar. Segure **Alt** para desligar na hora, ou desmarque a caixa.
 - **KML da projeção:** o botão **Baixar KML da projeção** gera um arquivo para Google Earth/QGIS com o contorno (UT redesenhada ou UTs juntadas) e os ipês em pastas por classe: passa a Corte, passa a Rem. 2, Corte e Rem. 2 sem mudança e, se o cenário estiver ligado, os Rem. 1 usados. Cada ponto traz espécie, CAP, DAP, volume e a classe hoje → projetada.
 - Um desenho que coincide com uma UT (ou com uma junção) inteira reproduz exatamente o resultado da projeção por UTs inteiras.
+
+### Salvar todas as UTs projetadas (arquivos e GitHub)
+
+Quando há ao menos uma UT redesenhada, aparece o bloco **Salvar todas as UTs projetadas** (abaixo da tabela de UTs). Ele trata **todas** as UTs desenhadas, cada uma calculada com a própria área efetiva (diferente do Excel e do KML da projeção, que saem só da UT ativa).
+
+- **Arquivos:** `uts_projetadas_UPA01.geojson` (contornos; guarda área efetiva, UTs de origem e corte hoje → projetado), `uts_projetadas_UPA01.kml` (Google Earth/QGIS) e `arvores_selecionadas_UTs_projetadas_UPA01.xlsx`.
+- **Excel das árvores:** aba *Resumo por UT*, aba *Árvores selecionadas* (uma linha por UT × árvore: UT redesenhada, UT de origem, faixa, nº da árvore, espécie, nome vulgar, se o nome vulgar é ipê, DAP, CAP, altura, volume, classe hoje, classe projetada, se muda, longitude e latitude) e aba *Parâmetros*. Árvores sem coordenada e árvores que caem em duas UTs sobrepostas ficam marcadas na coluna Observação.
+- **Abrir GeoJSON salvo:** carrega de volta os contornos (acrescenta às UTs atuais, ou substitui se a caixa estiver marcada) e recalcula tudo.
+- **Salvar no GitHub:** envia os 3 arquivos para a pasta `projetadas/` do repositório pela API de conteúdo do GitHub (arquivo que já existe é atualizado). O **token** é digitado na hora, fica só na memória da página (não é guardado nem vai para o código) e só é enviado para `api.github.com`. Use um token *fine-grained* restrito a este repositório com permissão **Contents: leitura e escrita**. O repositório é público, então os arquivos enviados também ficam públicos.

@@ -750,6 +750,7 @@ td.hi{color:#d6453d;font-weight:600}
 .nl .n{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .sw{font-size:14px;line-height:1;display:inline-block;width:1em;text-align:center} .clsleg{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px;align-items:center}
 .ptbox{margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,transparent)} .ptsum{margin:6px 0;padding:9px 11px;border-radius:9px;background:var(--surface);border:1.5px solid #19a35a} .ptsum .big{font:700 20px/1.2 var(--font-head)} .ptsum .big small{font:500 12px var(--font-body);color:var(--muted,#667)} .ptsum .sp{margin-top:6px;font-size:12.5px;line-height:1.45} .ptsum .sp b{font-weight:700} .ptt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed} .ptt th:nth-child(1){width:40%} .ptt th:nth-child(2){width:24%} .ptt td{overflow-wrap:anywhere} .ptt th{text-align:left;font-weight:600;padding:3px 6px;color:var(--muted,#667)} .ptt td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top} .ptt small{display:block;color:var(--muted,#667);font-size:11.5px}
+.ptsave{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px} .ptsave summary{cursor:pointer;padding:2px 0} .ptsave .ghg{display:grid;grid-template-columns:auto 1fr;gap:5px 8px;align-items:center;margin:6px 0} .ptsave .ghg label{font-size:12px;color:var(--muted)} .ptsave .ghg .inp{width:100%;min-width:0;box-sizing:border-box} .ptsave .gst{margin-top:6px;font-size:12px;line-height:1.4;word-break:break-word}
 .ptlb{transform:translate(-50%,-50%);white-space:nowrap;font:700 11px var(--font-body);color:#7a3b00;background:rgba(255,255,255,.85);border:1px solid #b35900;border-radius:4px;padding:1px 5px} .ptchip[aria-pressed=true]{background:#ff7a00;color:#fff;border-color:#b35900}
 .ptv{width:12px;height:12px;border-radius:3px;background:#ff7a00;border:2px solid #fff;box-shadow:0 0 0 1px #7a3b00;cursor:move} .ptv.f{background:#fff;border-color:#ff7a00;cursor:crosshair} body.ptdraw .leaflet-container{cursor:crosshair}
 .utgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px;margin:8px 0}
@@ -1016,6 +1017,15 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
       <div class="src" id="ptlive" style="margin:6px 0"></div>
       <div id="ptsum" class="ptsum" hidden></div>
       <div id="ptall" hidden></div>
+      <details class="ptsave" id="ptsave" hidden><summary><b>Salvar todas as UTs projetadas</b> <span id="ptsn" class="src"></span></summary>
+        <p class="src" style="margin:4px 0 6px">Gera arquivos com <b>todas</b> as UTs redesenhadas (não só a ativa): contornos em GeoJSON e KML, e o Excel com as árvores selecionadas de cada UT (UT, faixa, nº, espécie, nome vulgar, DAP, classe hoje e projetada, longitude e latitude).</p>
+        <div class="brow"><button type="button" class="btn sm" id="ptdlgeo">GeoJSON</button><button type="button" class="btn sm" id="ptdlkml">KML</button><button type="button" class="btn sm" id="ptdlxl">Excel das árvores</button><button type="button" class="btn sm pri" id="ptdlall">Baixar os 3</button></div>
+        <div class="brow" style="align-items:center"><button type="button" class="btn sm" id="ptopen">Abrir GeoJSON salvo</button><label class="chk" style="margin:0"><input type="checkbox" id="ptopenrep"><span>substituir as UTs atuais</span></label><input type="file" id="ptfile" accept=".geojson,.json,application/geo+json,application/json" hidden></div>
+        <div class="src" style="margin-top:8px"><b>Salvar no GitHub</b> · o token fica só nesta página (não é guardado) e só é enviado para api.github.com. Use um token com acesso só a este repositório (permissão <i>Contents: leitura e escrita</i>). O repositório é público, então os arquivos ficam públicos.</div>
+        <div class="ghg"><label for="ghrepo">Repositório</label><input class="inp" id="ghrepo" value="claudeconta1987-code/upa01_jatuarana" autocomplete="off" spellcheck="false"><label for="ghdir">Pasta</label><input class="inp" id="ghdir" value="projetadas" autocomplete="off" spellcheck="false"><label for="ghbr">Branch</label><input class="inp" id="ghbr" value="main" autocomplete="off" spellcheck="false"><label for="ghtok">Token</label><input class="inp" id="ghtok" type="password" autocomplete="new-password" placeholder="cole o token do GitHub" spellcheck="false"></div>
+        <div class="brow"><button type="button" class="btn sm pri" id="ghgo">Salvar no GitHub</button></div>
+        <div class="gst" id="ghst" role="status" aria-live="polite"></div>
+      </details>
       <div class="brow" style="align-items:center;gap:6px" id="ptarow" hidden>Área efetiva <input type="number" class="inp" id="ptA" aria-label="Área efetiva em hectares" min="0.1" step="0.1" style="width:90px"> ha <button type="button" class="btn sm" id="ptAauto" title="Volta ao valor calculado (área de cada UT sem APP, na proporção desenhada)">usar a calculada</button></div>
       <div class="tw" tabindex="0" role="region" aria-label="Partes da UT redesenhada" style="margin-top:6px" id="pttw" hidden><table id="pttbl"><thead><tr><th>UT de origem</th><th title="Área do desenho que cai dentro da UT">ha dentro</th><th title="Parte da UT que ficou dentro do desenho">% da UT</th><th title="Área da UT sem APP (planilha) × % da UT dentro do desenho">ha sem APP</th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -1765,7 +1775,7 @@ function ptRun(){   // recalcula geometria + projeção
   ptRedraw(); const c=ptCalcUt(pt.list[pt.act]); pt.res=c;
   if(!c||!c.parts.length){ pjReg=null; if(!c){ pjSet.clear(); } else { pjSet.clear(); } pjRun(true); ptUI(); ptSave(); return; }
   pjReg=ptRegion(c,pt.Aov); pjSet.clear(); pjReg.uts.forEach(u=>pjSet.add(u)); pjRun(true); ptUI(); ptSave(); }
-function ptAllUI(){ const el=$('ptall'); if(!el) return; const U=pt.list.map((u,k)=>({u,k,c:ptCalcUt(u)})).filter(x=>x.c&&x.c.parts.length);
+function ptAllUI(){ try{ ptSaveUI(); }catch(e){} const el=$('ptall'); if(!el) return; const U=pt.list.map((u,k)=>({u,k,c:ptCalcUt(u)})).filter(x=>x.c&&x.c.parts.length);
   if(U.length<2){ el.hidden=true; el.innerHTML=''; return; }
   const keep=pjReg, rows=[]; let T0=0,T1=0,V0=0,V1=0,A=0,Ng=0;
   U.forEach(x=>{ const reg=ptRegion(x.c,x.u.Aov); pjReg=reg; let res; try{ res=pjCalc(reg.uts); }finally{ pjReg=keep; }
@@ -1776,6 +1786,80 @@ function ptAllUI(){ const el=$('ptall'); if(!el) return; const U=pt.list.map((u,
    +rows.map(r=>`<tr data-i="${r.k}" style="cursor:pointer"${r.k===pt.act?' class="on"':''}><td><b>UT ${r.k+1}</b>${r.k===pt.act?' (ativa)':''}</td><td>${f1(r.A)}</td><td>${f0(r.n)}</td><td>${f0(r.c0)} → <b>${f0(r.c1)}</b></td><td>${f1(r.v1)}</td></tr>`).join('')
    +`<tr class="tot"><td><b>Total</b></td><td>${f1(A)}</td><td>${f0(Ng)}</td><td>${f0(T0)} → <b>${f0(T1)}</b> (${sg(T1-T0)}${f0(Math.abs(T1-T0))})</td><td>${f1(V1)} <small>(${sg(V1-V0)}${f1(Math.abs(V1-V0))})</small></td></tr></tbody></table></div>
    <div class="src" style="margin-top:4px">Cada UT é calculada separada, com a própria área efetiva. Se dois desenhos se sobrepõem, as árvores da sobreposição contam nos dois. O Excel e o KML saem da UT ativa; toque numa linha para ativar outra.</div>`; }
+/* ===== Salvar todas as UTs projetadas: arquivos (GeoJSON, KML, Excel) e GitHub ===== */
+function ptSaveUI(){ const el=$('ptsave'); if(!el) return; ptStash(); const n=pt.list.filter(u=>{ const c=ptCalcUt(u); return c&&c.parts.length; }).length; el.hidden=!n; $('ptsn').textContent=n?`(${n} UT${n>1?'s':''})`:''; }
+function ptCollect(){   // cada UT redesenhada com a própria projeção (área efetiva própria)
+  ptStash(); const keep=pjReg, out=[];
+  pt.list.forEach((u,k)=>{ const c=ptCalcUt(u); if(!c||!c.parts.length) return; const reg=ptRegion(c,u.Aov); pjReg=reg; let res; try{ res=pjCalc(reg.uts); }finally{ pjReg=keep; }
+    const m={n:0,c0:0,c1:0,v0:0,v1:0}; for(let i=0;i<TN+R2.length;i++){ if(res.cls[i]<0) continue; if(!(Pvn[i]>=0&&VN[Pvn[i]]===TR.sp[Psp[i]])) continue; m.n++; if(!Pcur[i]){ m.c0++; m.v0+=Pv[i]; } if(!res.cls[i]){ m.c1++; m.v1+=Pv[i]; } }
+    out.push({k,name:'UT redesenhada '+(k+1),u,c,reg,res,m}); });
+  return out; }
+const ptR6=x=>Math.round(x*1e6)/1e6, ptR2=x=>Math.round(x*100)/100, ptR3=x=>Math.round(x*1000)/1000;
+function ptGeo(Lx){ const dt=new Date();
+  return JSON.stringify({type:'FeatureCollection',name:'UTs projetadas · UPA 01 · UMF I · FLONA Jatuarana',generated:dt.toISOString(),features:Lx.map(x=>({type:'Feature',
+    properties:{nome:x.name,ordem:x.k+1,area_efetiva_ha:ptR2(x.reg.A),area_manual:x.u.Aov>0,area_bruta_ha:ptR2(x.c.gross),
+      uts_de_origem:x.c.parts.map(q=>({ut:q.u,ha_dentro:ptR2(q.ha),pct_da_ut:ptR2(q.f*100)})),
+      ipes_nome_vulgar:x.m.n,corte_hoje:x.m.c0,corte_projetado:x.m.c1,m3_corte_hoje:ptR3(x.m.v0),m3_corte_projetado:ptR3(x.m.v1)},
+    geometry:{type:'MultiPolygon',coordinates:x.c.rings.map(r=>[r.concat([r[0]]).map(q=>[ptR6(q[1]),ptR6(q[0])])])}}))},null,1); }
+function ptKml(Lx){ const co=q=>`${q[1].toFixed(6)},${q[0].toFixed(6)},0`;
+  const pl=Lx.map(x=>`<Placemark><name>${esc(x.name)} · ${f1(x.reg.A)} ha</name><description><![CDATA[Área efetiva ${f1(x.reg.A)} ha (${f1(x.c.gross)} ha desenhados)<br>UTs de origem: ${x.c.parts.map(q=>'UT '+String(q.u).padStart(2,'0')+' ('+f1(q.f*100)+'%)').join(', ')}<br>Ipês com nome vulgar ipê: ${x.m.n}<br>Corte: ${x.m.c0} → <b>${x.m.c1}</b> árv. · ${f1(x.m.v0)} → ${f1(x.m.v1)} m³]]></description><styleUrl>#pol</styleUrl><MultiGeometry>${x.c.rings.map(r=>`<Polygon><outerBoundaryIs><LinearRing><coordinates>${r.concat([r[0]]).map(co).join(' ')}</coordinates></LinearRing></outerBoundaryIs></Polygon>`).join('')}</MultiGeometry></Placemark>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>UTs projetadas · UPA 01</name><description>Gerado em ${new Date().toLocaleString('pt-BR')} · UMF I · FLONA Jatuarana</description><Style id="pol"><LineStyle><color>ff007aff</color><width>3</width></LineStyle><PolyStyle><color>2a007aff</color></PolyStyle></Style>${pl}</Document></kml>`; }
+function ptXlsx(Lx){ const H=s=>({v:s,s:1}), N=(v,s)=>({v,s}), dsc=['Corte','Remanescente 2'];
+  const seen=new Map(); Lx.forEach(x=>{ for(let i=0;i<PN;i++) if(x.res.cls[i]>=0) seen.set(i,(seen.get(i)||0)+1); });
+  const h1=['UT redesenhada','Área bruta desenhada (ha)','Área efetiva, sem APP (ha)','Área efetiva digitada?','UTs de origem (% da UT dentro)','Ipês com nome vulgar ipê','Corte hoje (árv.)','Corte projetado (árv.)','Diferença (árv.)','Corte hoje (m³)','Corte projetado (m³)','Diferença (m³)'].map(H);
+  const r1=Lx.map(x=>[x.name,N(ptR2(x.c.gross),8),N(ptR2(x.reg.A),8),x.u.Aov>0?'sim':'não',x.c.parts.map(q=>'UT '+String(q.u).padStart(2,'0')+' ('+ptR2(q.f*100)+'%)').join('; '),N(x.m.n,4),N(x.m.c0,4),N(x.m.c1,4),N(x.m.c1-x.m.c0,4),N(ptR3(x.m.v0),3),N(ptR3(x.m.v1),3),N(ptR3(x.m.v1-x.m.v0),3)]);
+  const sm=f=>Lx.reduce((a,x)=>a+f(x),0); r1.push([N('Total',6),N(ptR2(sm(x=>x.c.gross)),8),N(ptR2(sm(x=>x.reg.A)),8),'','',N(sm(x=>x.m.n),6),N(sm(x=>x.m.c0),6),N(sm(x=>x.m.c1),6),N(sm(x=>x.m.c1-x.m.c0),6),N(ptR3(sm(x=>x.m.v0)),7),N(ptR3(sm(x=>x.m.v1)),7),N(ptR3(sm(x=>x.m.v1-x.m.v0)),7)]);
+  const h2=['UT redesenhada','UT de origem','Faixa','Nº da árvore','Espécie (nome comercial)','Nome vulgar','Nome vulgar é ipê?','DAP (cm)','CAP (cm)','Altura comercial (m)','Volume (m³)','Classe hoje','Classe projetada','Muda de classe?','Longitude','Latitude','Observação'].map(H);
+  const r2=[]; Lx.forEach(x=>{ const idx=[]; for(let i=0;i<PN;i++) if(x.res.cls[i]>=0) idx.push(i);
+    const nr=i=>i<TN?TR.t[i][8]:i<TN+R2.length?R2[i-TN][8]:0;
+    idx.sort((a,b)=>Put[a]-Put[b]||Psp[a]-Psp[b]||(nr(a)||0)-(nr(b)||0)||a-b);
+    idx.forEach(i=>{ const has=i<TN+R2.length, r=i<TN?TR.t[i]:has?R2[i-TN]:null, nc=has?null:PNC[i-TN-R2.length], vn=Pvn[i]>=0?VN[Pvn[i]]:'', sp=TR.sp[Psp[i]], cu=Pcur[i], cl=x.res.cls[i], dap=has?r[4]:nc[3], obs=[];
+      if(!has) obs.push('sem coordenada no inventário (entra se ≥ 50% da UT de origem está no desenho)'); if(seen.get(i)>1) obs.push('está em mais de uma UT redesenhada (sobreposição)');
+      r2.push([x.name,N(Put[i],4),has?(r[7]??''):'',has&&r[8]!==undefined&&r[8]!==null?N(r[8],4):'',sp,vn,vn===sp?'sim':'não',N(dap,2),N(ptR2(dap*Math.PI),2),has?N(r[5],2):'',N(ptR3(Pv[i]),3),dsc[cu],dsc[cl],cl!==cu?'sim':'não',has?N(r[0],5):'',has?N(r[1],5):'',obs.join('; ')]); }); });
+  const par=[[H('Parâmetro'),H('Valor')],['Mapa','UPA 01 · UMF I · FLONA Jatuarana'],['Gerado em',new Date().toLocaleString('pt-BR')],['UTs redesenhadas',N(Lx.length,4)],['Árvores',N(r2.length,4)],
+    ['Seleção','Ipê (IPÊ ROXO e IPÊ AMARELO, nome comercial) acima do DMC que está dentro de cada UT redesenhada, com qualquer nome vulgar; a coluna “Nome vulgar é ipê?” separa as de nome vulgar ipê'],
+    ['Classe hoje','Classe no inventário: Corte ou Remanescente 2'],['Classe projetada','Resultado da projeção de remanescentes (R2 por UT + espécie) aplicada a cada UT redesenhada, com a área efetiva dela'],
+    ['Coordenadas','Graus decimais (longitude, latitude)'],['Sobreposição','Cada UT é calculada separada; árvores de áreas sobrepostas aparecem nas duas UTs']];
+  return xlsxBlob([{name:'Resumo por UT',widths:[22,14,14,12,46,12,12,12,12,12,12,12],rows:[h1].concat(r1),filter:true,freeze:true},{name:'Árvores selecionadas',widths:[22,8,7,12,26,22,10,10,10,12,11,16,22,12,12,12,50],rows:[h2].concat(r2),filter:true,freeze:true},{name:'Parâmetros',widths:[26,110],rows:par}]); }
+const ptStamp=()=>{ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()); };
+function ptFilesNow(){ const Lx=ptCollect(); if(!Lx.length) return null; const st=ptStamp();
+  return {Lx,list:[{name:'uts_projetadas_UPA01.geojson',mime:'application/geo+json',data:ptGeo(Lx)},{name:'uts_projetadas_UPA01.kml',mime:'application/vnd.google-earth.kml+xml',data:ptKml(Lx)},{name:'arvores_selecionadas_UTs_projetadas_UPA01.xlsx',mime:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',data:ptXlsx(Lx)}]}; }
+function ptDlBlob(name,data,mime){ const b=data instanceof Blob?data:new Blob([data],{type:mime}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
+function ptDownload(which){ const F=ptFilesNow(), st=$('ghst'); if(!F){ st.textContent='Desenhe e projete pelo menos uma UT antes de salvar.'; return; }
+  const sel=which==='all'?F.list:F.list.filter(f=>f.name.endsWith(which)); sel.forEach((f,i)=>setTimeout(()=>ptDlBlob(f.name,f.data,f.mime),i*350));
+  st.textContent=`${sel.length} arquivo${sel.length>1?'s':''} gerado${sel.length>1?'s':''}: ${F.Lx.length} UT${F.Lx.length>1?'s':''} redesenhada${F.Lx.length>1?'s':''}.`; }
+$('ptdlgeo').onclick=()=>ptDownload('.geojson'); $('ptdlkml').onclick=()=>ptDownload('.kml'); $('ptdlxl').onclick=()=>ptDownload('.xlsx'); $('ptdlall').onclick=()=>ptDownload('all');
+function ptLoadGeo(text,rep){ const g=JSON.parse(text), feats=g.type==='FeatureCollection'?(g.features||[]):g.type==='Feature'?[g]:[{type:'Feature',properties:{},geometry:g}], add=[];
+  feats.forEach(f=>{ const geo=f&&f.geometry; if(!geo) return; const polys=geo.type==='Polygon'?[geo.coordinates]:geo.type==='MultiPolygon'?geo.coordinates:[];
+    const rings=polys.map(po=>po&&po[0]).filter(r=>Array.isArray(r)&&r.length>=4).map(r=>{ const a=r.map(q=>[+q[1],+q[0]]).filter(q=>isFinite(q[0])&&isFinite(q[1])); if(a.length>1&&a[0][0]===a[a.length-1][0]&&a[0][1]===a[a.length-1][1]) a.pop(); return a; }).filter(r=>r.length>=3);
+    if(!rings.length) return; const p=f.properties||{}; add.push({rings,Aov:p.area_manual&&p.area_efetiva_ha>0?+p.area_efetiva_ha:null}); });
+  if(!add.length) throw new Error('não achei polígonos no arquivo');
+  ptStop(); ptStash(); pt.list=rep?add:pt.list.filter(u=>u.rings.some(r=>r.length>=3)).concat(add); ptLoadAct(pt.list.length-1); pt.res=null; pjDropReg(); pjSet.clear(); ptRun();
+  try{ const ll=add.flatMap(u=>u.rings.flat()); map.fitBounds(L.latLngBounds(ll),{padding:[30,30],maxZoom:16}); }catch(e){}
+  return add.length; }
+$('ptopen').onclick=()=>$('ptfile').click();
+$('ptfile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; const st=$('ghst'); const rd=new FileReader();
+  rd.onload=()=>{ try{ const n=ptLoadGeo(String(rd.result),$('ptopenrep').checked); st.textContent=`${n} UT${n>1?'s':''} aberta${n>1?'s':''} de “${f.name}”. Agora são ${pt.list.filter(u=>u.rings.some(r=>r.length>=3)).length} UTs redesenhadas.`; }catch(err){ st.textContent='Não consegui abrir o arquivo: '+(err&&err.message||err); } };
+  rd.onerror=()=>{ st.textContent='Não consegui ler o arquivo.'; }; rd.readAsText(f); };
+const ptB64=u=>{ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+async function ghErr(r){ let m=''; try{ m=(await r.json()).message||''; }catch(e){} const t={401:'token inválido ou vencido',403:'sem permissão: o token precisa de “Contents: leitura e escrita” neste repositório',404:'repositório, pasta ou branch não encontrado (ou o token não enxerga o repositório)',409:'conflito de versão, tente salvar de novo',422:'o GitHub recusou o arquivo'+(m?' ('+m+')':'')}[r.status]||('erro '+r.status+(m?' ('+m+')':'')); const e=new Error(t); e.status=r.status; return e; }
+async function ghPut(tok,repo,path,br,b64,msg){ const url='https://api.github.com/repos/'+repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/'), H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  let sha; const g=await fetch(url+'?ref='+encodeURIComponent(br),{headers:H}); if(g.ok){ const j=await g.json(); sha=j&&j.sha; } else if(g.status!==404) throw await ghErr(g);
+  const r=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(Object.assign({message:msg,content:b64,branch:br},sha?{sha}:{}))}); if(!r.ok) throw await ghErr(r); return r.json(); }
+async function ptGitHub(){ const st=$('ghst'), tok=$('ghtok').value.trim(), repo=$('ghrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''), dir=$('ghdir').value.trim().replace(/^\/+|\/+$/g,''), br=$('ghbr').value.trim()||'main';
+  if(!tok){ st.textContent='Cole o token do GitHub para salvar.'; return; }
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ st.textContent='Repositório no formato dono/nome, por exemplo claudeconta1987-code/upa01_jatuarana.'; return; }
+  if(dir.split('/').some(x=>x===''||x==='.'||x==='..')&&dir!==''){ st.textContent='Pasta inválida.'; return; }
+  const F=ptFilesNow(); if(!F){ st.textContent='Desenhe e projete pelo menos uma UT antes de salvar.'; return; }
+  const done=[], msg=`UTs projetadas: ${F.Lx.length} UT${F.Lx.length>1?'s':''} · ${new Date().toISOString().slice(0,10)}`; $('ghgo').disabled=true;
+  try{ for(const f of F.list){ st.textContent=`Enviando ${f.name} (${done.length+1} de ${F.list.length})…`;
+      const bytes=f.data instanceof Blob?new Uint8Array(await f.data.arrayBuffer()):new TextEncoder().encode(f.data);
+      await ghPut(tok,repo,(dir?dir+'/':'')+f.name,br,ptB64(bytes),msg); done.push(f.name); }
+    st.innerHTML=`Salvo no GitHub: ${done.length} arquivos (${F.Lx.length} UT${F.Lx.length>1?'s':''}) em <a href="https://github.com/${esc(repo)}/tree/${encodeURIComponent(br)}/${dir.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener">${esc(repo)}/${esc(dir)}</a>.`;
+  }catch(e){ st.textContent='Não salvou'+(done.length?' tudo ('+done.length+' de '+F.list.length+' arquivos enviados)':'')+': '+(e&&e.message||e); }
+  finally{ $('ghgo').disabled=false; } }
+$('ghgo').onclick=ptGitHub;
+
 function ptUI(){
   const c=pt.res, live=$('ptlive'), n=pt.rings.filter(r=>r.length>=3).length;
   $('ptlist').innerHTML=pt.list.map((u,k)=>`<button type="button" class="btn sm ptchip" data-i="${k}" aria-pressed="${k===pt.act}">UT ${k+1}${u.rings.some(r=>r.length>=3)?'':' (vazia)'}</button>`).join('')+'<button type="button" class="btn sm" data-new="1" title="Começa o desenho de outra UT">+ Nova UT</button>';
