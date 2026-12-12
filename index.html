@@ -925,6 +925,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
   <section id="treesec">
     <h2>Árvores <span id="tcnt" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
     <label class="chk"><input type="checkbox" id="ton" checked><span><b class="sw" id="sw_c" style="color:#999">●</b> <b>Mostrar Corte</b> (ponto cheio) <span class="n" id="cn"></span></span></label>
+    <div class="src" id="cnwhy" hidden style="margin:0 0 6px 22px"></div>
     <label class="chk"><input type="checkbox" id="tonly"><span><b>Só árvores dentro do buffer</b> das estradas ativas</span></label>
     <label class="chk"><input type="checkbox" id="tr2" checked><span><b class="sw" id="sw_r" style="color:#999">★</b> <b>Mostrar Remanescente 2</b> (estrela) <span class="n" id="r2n"></span></span></label>
      <label class="chk" id="r2trow" style="margin-left:22px"><input type="checkbox" id="tr2t" checked><span><b class="sw" id="sw_t" style="color:#999">▲</b> Rem. 2 de IPÊ com outro nome vulgar <span class="n" id="r2tn"></span></span></label>
@@ -1256,6 +1257,10 @@ const tsel=new Uint8Array(TR.sp.length); TR.spl.forEach(x=>tsel[x[0]]=1);
 const tmin=new Float32Array(TR.sp.length), tmax=new Float32Array(TR.sp.length).fill(999);
 const VN=TR.vn||[], R2=TR.r2||[], R2T=new Uint8Array((TR.r2||[]).length), nrmS=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const SPN=TR.sp.map(nrmS), VNN=VN.map(nrmS), okC=new Uint8Array(TR.sp.length).fill(1), okV=new Uint8Array(VN.length+1).fill(1);
+// Rem. 2 segue a mesma seleção de espécies do Corte (o CAP de exploração só vale para o Corte); espécies que só têm Rem. 2 (fora da lista) somem quando a lista está filtrada
+const SPIN=new Uint8Array(TR.sp.length); TR.spl.forEach(x=>SPIN[x[0]]=1);
+let R2ALL=true; const r2Chk=()=>{ R2ALL=TR.spl.every(x=>tsel[x[0]]); };
+const r2Ok=r=>{ const k=r[2]; if(!okC[k]||!okV[r[9]]) return false; if(!SPIN[k]) return R2ALL; return !!tsel[k]; };
 const tok=r=>tsel[r[2]]&&okC[r[2]]&&okV[r[11]]&&r[4]>=tmin[r[2]]&&r[4]<=tmax[r[2]]&&(!tst.only||TD[r[9]]<=tst.R);
 const tst={only:false,on:true,R:300,q:'',scope:'all',mode:'sp',anySrc:false,r2:true}; let pjHook=null;
 const PAL=['#e6194b','#f58231','#ffe119','#3cb44b','#17becf','#911eb4','#f032e6','#a65628','#00a86b','#ff9da7','#bcbd22','#7f7f7f','#d4145a','#00bfff','#8c564b','#ffd700'];
@@ -1299,7 +1304,7 @@ function treesDraw(){
   else { /* todas opacas; as dentro do corredor ganham anel branco e ficam um pouco maiores */
     for(const x of TR.spl){ const k=x[0]; if(!tsel[k]) continue; batch(TBY[k],SPC[k],1,false); if(tst.anySrc) batch(TBY[k],SPC[k],1,true,true); } }
   if(tst.r2&&R2.length){ const ro=rad*1.9, ri=ro*0.45; g.lineWidth=z>=14.5?1:0.7; g.strokeStyle='rgba(10,20,15,.9)'; g.lineJoin='miter'; g.globalAlpha=1;   // Remanescente 2 = estrela de 5 pontas na cor da espécie
-    for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; if(R2T[i]&&tst.r2t===false) continue; if(r[0]<vx0||r[0]>vx1||r[1]<vy0||r[1]>vy1) continue;
+    for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!r2Ok(r)) continue; if(R2T[i]&&tst.r2t===false) continue; if(r[0]<vx0||r[0]>vx1||r[1]<vy0||r[1]>vy1) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>sz.x+12||p.y>sz.y+12) continue;
       g.beginPath(); if(R2T[i]){ const rt=ro*1.1; for(let q=0;q<3;q++){ const a=-1.5708+q*2.0944, X=p.x+rt*Math.cos(a), Y=p.y+rt*Math.sin(a)*1+ (q?0:0); q?g.lineTo(X,Y):g.moveTo(X,Y); } }
       else for(let q=0;q<10;q++){ const a=-1.5708+q*0.62832, rv=q%2?ri:ro; const X=p.x+rv*Math.cos(a), Y=p.y+rv*Math.sin(a); q?g.lineTo(X,Y):g.moveTo(X,Y); } g.closePath();
@@ -1315,7 +1320,7 @@ function dapLabels(g,sz,rad){
   if(tst.on) for(const x of TR.spl){ const k=x[0]; if(!tsel[k]) continue;
     for(const i of TBY[k]){ const r=TR.t[i]; if(!okC[r[2]]||!okV[r[11]]||r[4]<tmin[r[2]]||r[4]>tmax[r[2]]) continue; if(tst.only&&TD[i]>R) continue;
       const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>W||p.y>H) continue; items.push([p.x,p.y,r[4],0]); } }
-  if(tst.r2) for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; if(R2T[i]&&tst.r2t===false) continue;
+  if(tst.r2) for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!r2Ok(r)) continue; if(R2T[i]&&tst.r2t===false) continue;
     const p=map.latLngToContainerPoint([r[1],r[0]]); if(p.x<-12||p.y<-12||p.x>W||p.y>H) continue; items.push([p.x,p.y,r[4],1]); }
   if(items.length>DAPMAX){ nt.textContent='aproxime o zoom ('+f0(items.length)+' na tela)'; return; }
   nt.textContent=items.length?'('+f0(items.length)+' na tela)':'';
@@ -1421,10 +1426,13 @@ function spRefresh(){ /* atualiza a lista sem recriá-la (não tira o foco dos c
     n.textContent=f0(FN[k])+' · '+f0(FV[k])+' m³'; if(FN[k]!==x[1]){ n.title='filtrado por CAP · total: '+f0(x[1])+' árv. / '+f0(x[2])+' m³'; n.style.cssText='color:var(--accent);font-weight:600'; } else { n.removeAttribute('title'); n.style.cssText=''; }
     [['cap',tmin[k]>0?Math.round(tmin[k]*Math.PI):''],['capx',tmax[k]<999?Math.round(tmax[k]*Math.PI):'']].forEach(([key,v])=>{ const el=row.querySelector('[data-'+key+']'); if(!el) return; el.classList.toggle('on',v!==''); if(el!==ae) el.value=v; }); });
 }
-const spChanged=()=>{ dapUI(); treesStats(); treesDraw(); if(typeof dr!=='undefined') dRedraw(true); corUI(); };
+const spChanged=()=>{ r2Chk(); dapUI(); treesStats(); treesDraw(); if(typeof dr!=='undefined') dRedraw(true); corUI(); };
 $('tmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;tst.mode=b.dataset.m;[...$('tmode').children].forEach(x=>x.setAttribute('aria-pressed',x===b));treesLeg();treesDraw();};
 $('tonly').onchange=e=>{ tst.only=e.target.checked; treesSp(); spChanged(); treesLeg(); };
 $('ton').onchange=e=>{tst.on=e.target.checked;r2UI();treesLeg();treesDraw();};
+$('cnwhy').onclick=e=>{ if(!e.target.closest('#cnreset')) return;   // limpa tudo que esconde árvores de corte: nomes, espécies, CAP e "só buffer"
+  $('fnc_clr').click(); $('fnv_clr').click(); TR.spl.forEach(x=>tsel[x[0]]=1); tselSnap=null; tmin.fill(0); tmax.fill(999); tst.only=false; $('tonly').checked=false;
+  treesSp(); dapApply(); treesLeg(); };
 $('tr2t').onchange=e=>{ tst.r2t=e.target.checked; treesLeg(); treesDraw(); };
 $('rr').oninput=e=>{tst.R=+e.target.value;$('rval').textContent=tst.R; TG=null; if(typeof dr!=='undefined'){ dRedraw(); corPreview(); } else treesRecalc(); };
 $('tq').oninput=e=>{tst.q=e.target.value;treesSp();};
@@ -1433,9 +1441,14 @@ TR.t.forEach(r=>{ cntC[r[2]][0]++; if(r[11]!=null) cntV[r[11]][0]++; }); R2.forE
 const lstC=TR.sp.map((_,k)=>k).filter(k=>cntC[k][0]+cntC[k][1]>0).sort((a,b)=>TR.sp[a].localeCompare(TR.sp[b],'pt-BR'));
 const lstV=VN.map((_,k)=>k).filter(k=>cntV[k][0]+cntV[k][1]>0).sort((a,b)=>VN[a].localeCompare(VN[b],'pt-BR'));
 function r2UI(){ let n=0,v=0,nc=0,vc=0;
-  for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; n++; v+=r[3]; }
+  r2Chk(); for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!r2Ok(r)) continue; n++; v+=r[3]; }
   for(let i=0;i<TN;i++){ const r=TR.t[i]; if(!okC[r[2]]||!okV[r[11]]) continue; nc++; vc+=r[3]; }
-  $('r2n').textContent=f0(n)+' de '+f0(R2.length); $('cn').textContent=f0(nc)+' de '+f0(TN);
+  $('r2n').textContent=f0(n)+' de '+f0(R2.length);
+  // quantas árvores de corte realmente aparecem no mapa (o desenho também obedece à lista de espécies, ao CAP e ao "só buffer")
+  let nv=0,hSp=0,hCap=0,hBuf=0; for(let i=0;i<TN;i++){ const r=TR.t[i]; if(!okC[r[2]]||!okV[r[11]]) continue; if(!tsel[r[2]]){ hSp++; continue; } if(r[4]<tmin[r[2]]||r[4]>tmax[r[2]]){ hCap++; continue; } if(tst.only&&TD&&TD[i]>tst.R){ hBuf++; continue; } nv++; }
+  $('cn').textContent=nv===TN?f0(TN)+' de '+f0(TN):f0(nv)+' visíveis de '+f0(TN);
+  const why=[]; if(nc<TN) why.push(f0(TN-nc)+' fora pelo filtro de nome'); if(hSp) why.push(f0(hSp)+' com a espécie desmarcada na lista'); if(hCap) why.push(f0(hCap)+' fora da faixa de CAP'); if(hBuf) why.push(f0(hBuf)+' além de '+tst.R+' m das estradas ativas ("Só árvores dentro do buffer")');
+  const W=$('cnwhy'); if(tst.on&&why.length){ W.hidden=false; W.innerHTML=(nv?'Ocultas no mapa: ':'<b>Nenhuma árvore de corte aparece:</b> ')+why.join(' · ')+'. <button type="button" class="btn sm" id="cnreset">Mostrar todas</button>'; } else { W.hidden=true; W.innerHTML=''; }
   $('r2stat').innerHTML=`Com os filtros de nome: <b>Corte</b> ${f0(nc)} árv. · ${f0(vc)} m³ &nbsp;|&nbsp; <b>Remanescente 2</b> ${f0(n)} árv. · ${f0(v)} m³. A Remanescente 2 é só visualização: não entra nas somas, no corredor nem nas exportações.`; }
 function nameList(kind){ const isC=kind==='c', q=nrmS($(isC?'fnc':'fnv').value.trim()), L=isC?lstC:lstV, N=isC?SPN:VNN, nm=isC?TR.sp:VN, cnt=isC?cntC:cntV, sel=isC?selC:selV, vis=L.filter(k=>!q||N[k].includes(q));
   $(isC?'lnc':'lnv').innerHTML=vis.map(k=>`<label class="chk"><input type="checkbox" data-nk="${kind}" data-k="${k}" ${sel.has(k)?'checked':''}><span>${esc(nm[k])}</span><span class="n">${f0(cnt[k][0])} · ${f0(cnt[k][1])}</span></label>`).join('')||'<p class="src" style="margin:4px 0">Nenhum nome encontrado.</p>';
@@ -1760,7 +1773,7 @@ map.on('click',e=>{
   if(rulerOn||(typeof dr!=='undefined'&&dr.on)) return; if(!tst.on&&!tst.r2) return;
   const pc=map.latLngToContainerPoint(e.latlng); let best=-1,bd=8;
   for(let i=0;i<(tst.on?TN:0);i++){ const r=TR.t[i]; if(!tok(r)) continue; const p=map.latLngToContainerPoint([r[1],r[0]]); const d=Math.hypot(p.x-pc.x,p.y-pc.y); if(d<bd){bd=d;best=i;} }
-  let b2=-1, bd2=bd; if(tst.r2) for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!okC[r[2]]||!okV[r[9]]) continue; const p=map.latLngToContainerPoint([r[1],r[0]]); const d=Math.hypot(p.x-pc.x,p.y-pc.y); if(d<bd2){bd2=d;b2=i;} }
+  let b2=-1, bd2=bd; if(tst.r2) for(let i=0;i<R2.length;i++){ const r=R2[i]; if(!r2Ok(r)) continue; const p=map.latLngToContainerPoint([r[1],r[0]]); const d=Math.hypot(p.x-pc.x,p.y-pc.y); if(d<bd2){bd2=d;b2=i;} }
   if(b2>=0){ const r=R2[b2], ut=(D.uts.find(u=>parseInt(u.ut,10)===r[6])||{ut:r[6]}).ut;
     L.popup().setLatLng([r[1],r[0]]).setContent(`<b><i class="dot" style="background:${SPC2[r[2]]}"></i>${esc(TR.sp[r[2]])}</b><div class="pk"><span>Classe</span><span>Remanescente 2</span><span>Nome vulgar</span><span>${esc(VN[r[9]]||'–')}</span><span>UT</span><span>${esc(ut)}</span><span>Faixa / nº</span><span>${r[7]||'–'} / ${r[8]||'–'}</span><span>DAP</span><span>${f1(r[4])} cm</span><span>Altura comercial</span><span>${f1(r[5])} m</span><span>Volume</span><span>${f2(r[3])} m³</span>${r[10]?'<span>Origem</span><span>Árvore esquecida (acrescentada após o censo)</span>':''}${pjPop(TN+b2)}</div>`).openOn(map); return; }
   if(best<0) return; const r=TR.t[best], ut=(D.uts.find(u=>parseInt(u.ut,10)===r[6])||{ut:r[6]}).ut;
@@ -1775,7 +1788,7 @@ const dapOn=k=>tmin[k]>0||tmax[k]<999;
 const SPX=[]; const spExt=k=>{ if(SPX[k]) return SPX[k]; let lo=1e9,hi=-1; for(const i of TBY[k]){ const d=TR.t[i][4]; if(d<lo)lo=d; if(d>hi)hi=d; } return SPX[k]=[lo,hi]; };
 function dapList(){ return TR.spl.filter(x=>dapOn(x[0])).map(x=>{ const k=x[0], r=spExt(k), lo=tmin[k]>0?tmin[k]:r[0], hi=tmax[k]<999?tmax[k]:r[1]; return {k,nome:TR.sp[k],lo:Math.round(lo*10)/10,hi:Math.round(hi*10)/10,cmin:tmin[k]>0?Math.round(tmin[k]*Math.PI):null,cmax:tmax[k]<999?Math.round(tmax[k]*Math.PI):null,clo:Math.round(lo*Math.PI),chi:Math.round(hi*Math.PI)}; }); }
 function dapSave(){ try{ const o={}; TR.spl.forEach(x=>{ const k=x[0]; if(dapOn(k)) o[TR.sp[k]]=[tmin[k],tmax[k]]; }); localStorage.setItem(DAPK,JSON.stringify(o)); }catch(e){} }
-try{ const o=JSON.parse(localStorage.getItem(DAPK)||'{}'); TR.sp.forEach((n,k)=>{ if(o[n]){ tmin[k]=+o[n][0]||0; tmax[k]=o[n][1]==null?999:+o[n][1]; } }); }catch(e){}
+try{ const o=JSON.parse(localStorage.getItem(DAPK)||'{}'); TR.sp.forEach((n,k)=>{ if(o[n]){ tmin[k]=+o[n][0]||0; tmax[k]=o[n][1]==null?999:+o[n][1]; } }); }catch(e){} r2Chk();
 const dap={k:TR.spl[0][0]};
 $('dsp').innerHTML=TR.spl.map(x=>`<option value="${x[0]}">${esc(TR.sp[x[0]])} · ${f0(x[1])} árv. · ${f0(x[2])} m³</option>`).join('');
 function dapUI(){
