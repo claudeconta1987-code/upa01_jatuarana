@@ -1009,6 +1009,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="ptbox" id="ptbox">
       <b>UT redesenhada</b> <span id="ptcnt" class="src"></span>
       <p class="src" style="margin:4px 0 6px">Desenhe no mapa uma UT que pegue só <b>parte</b> de UTs vizinhas. A projeção usa só as árvores de dentro do desenho e a <b>área efetiva</b> (sem APP). Clique para marcar os vértices; duplo clique ou Enter conclui a parte (dá para desenhar várias partes); Backspace desfaz; Esc sai. Depois arraste os vértices para ajustar (clique direito apaga).</p>
+      <label class="chk" style="padding-top:0"><input type="checkbox" id="ptsnap" checked><span><b>Grudar nas UTs</b>: o vértice cola no canto ou na borda de UT mais perto (segure Alt para desligar)</span></label>
       <div class="brow"><button type="button" class="btn pri sm" id="ptstart">Desenhar UT</button><button type="button" class="btn sm" id="ptfin" disabled>Concluir parte</button><button type="button" class="btn sm" id="ptundo" disabled>Desfazer ponto</button><button type="button" class="btn sm" id="ptuse" hidden>Projetar o desenho</button><button type="button" class="btn sm" id="ptclr">Apagar desenho</button></div>
       <div class="src" id="ptlive" style="margin:6px 0"></div>
       <div id="ptsum" class="ptsum" hidden></div>
@@ -1746,16 +1747,33 @@ function ptUI(){
     $('ptAauto').disabled=!(pt.Aov>0);
     $('pttbl').querySelector('tbody').innerHTML=c.parts.map(q=>`<tr><td>UT ${String(q.u).padStart(2,'0')}</td><td>${f1(q.ha)}</td><td>${f1(q.f*100)}%</td><td>${f1(q.a)}</td></tr>`).join('')+(c.out>0.05?`<tr><td>fora das UTs</td><td>${f1(c.out)}</td><td>–</td><td>${f1(c.out)}</td></tr>`:'')+`<tr class="tot"><td>Total</td><td>${f1(c.gross)}</td><td></td><td>${f1(c.aCalc)}</td></tr>`;
     if(!pt.on) live.innerHTML=`Desenho: <b>${f1(c.gross)} ha</b> brutos · <b>${f1(pjReg?pjReg.A:c.aCalc)} ha</b> efetivos${pt.Aov>0?' (valor digitado)':' (calculado)'} · ${c.parts.length} UT${c.parts.length>1?'s':''} de origem.${pjReg?'':' Clique em “Projetar o desenho” para ver o resultado.'}`; } }
+
+/* snapping: vértice do desenho gruda no canto ou na borda de UT (e nos vértices do próprio desenho) */
+const PTSEG=[]; D.uts.forEach(u=>u.p.forEach(po=>po.forEach(ri=>{ for(let i=0;i<ri.length;i++){ const a=ri[i], b=ri[(i+1)%ri.length]; PTSEG.push(a[0]*KX,a[1]*KY,b[0]*KX,b[1]*KY); } })));   // metros (lng·KX, lat·KY)
+const ptSn=L.circleMarker([0,0],{radius:8,color:'#00a8ff',weight:3,fill:false,interactive:false});
+function ptInd(q){ if(q){ ptSn.setLatLng(q); if(!map.hasLayer(ptSn)) ptSn.addTo(map); } else if(map.hasLayer(ptSn)) map.removeLayer(ptSn); }
+try{ if(localStorage.getItem('upa01_pt_snap')==='0') $('ptsnap').checked=false; }catch(e){}
+$('ptsnap').onchange=e=>{ try{ localStorage.setItem('upa01_pt_snap',e.target.checked?'1':'0'); }catch(_){} ptInd(null); };
+function ptSnap(q,alt,skip){   // q = [lat,lng]; devolve [lat,lng] grudado ou null
+  if(alt||!$('ptsnap').checked) return null;
+  const res=156543.03*Math.cos(q[0]*Math.PI/180)/Math.pow(2,map.getZoom()), tol=Math.max(0.5,12*res), tv=tol*1.5, px=q[1]*KX, py=q[0]*KY;
+  let be=null, bd=1e18, bv=null, bvd=1e18; const V=(x,y)=>{ const d=Math.hypot(px-x,py-y); if(d<bvd){ bvd=d; bv=[y/KY,x/KX]; } };
+  for(let i=0;i<PTSEG.length;i+=4){ const ax=PTSEG[i], ay=PTSEG[i+1], bx=PTSEG[i+2], by=PTSEG[i+3];
+    if(px<Math.min(ax,bx)-tv||px>Math.max(ax,bx)+tv||py<Math.min(ay,by)-tv||py>Math.max(ay,by)+tv) continue;
+    const dx=bx-ax, dy=by-ay, L2=dx*dx+dy*dy, t=L2?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2)):0, cx=ax+t*dx, cy=ay+t*dy, d=Math.hypot(px-cx,py-cy);
+    if(d<bd){ bd=d; be=[cy/KY,cx/KX]; } V(ax,ay); }
+  pt.rings.forEach((r,ri)=>r.forEach((v,vi)=>{ if(skip&&skip[0]===ri&&skip[1]===vi) return; V(v[1]*KX,v[0]*KY); })); pt.cur.forEach(v=>V(v[1]*KX,v[0]*KY));
+  if(bv&&bvd<=tv) return bv; if(be&&bd<=tol) return be; return null; }
 function ptRedraw(){
   ptG.clearLayers();
   pt.rings.forEach((r,ri)=>{ L.polygon(r,{color:'#ff7a00',weight:3,opacity:.95,fillColor:'#ff7a00',fillOpacity:.1,interactive:false}).addTo(ptG);
     r.forEach((q,vi)=>{ const m=L.marker(q,{draggable:true,icon:L.divIcon({className:'',html:'<div class="ptv"></div>',iconSize:[12,12],iconAnchor:[6,6]}),keyboard:false,zIndexOffset:900}).addTo(ptG);
-      m.on('drag',e=>{ r[vi]=[e.latlng.lat,e.latlng.lng]; }); m.on('dragend',()=>{ ptRun(); });
+      m.on('drag',e=>{ const q=[e.latlng.lat,e.latlng.lng], sn=ptSnap(q,e.originalEvent&&e.originalEvent.altKey,[ri,vi]); if(sn) m.setLatLng(sn); r[vi]=sn||q; ptInd(sn); }); m.on('dragend',()=>{ ptInd(null); ptRun(); });
       m.on('contextmenu',e=>{ L.DomEvent.stop(e); if(r.length>3){ r.splice(vi,1); ptRun(); } }); }); });
   if(pt.on&&pt.cur.length){ L.polyline(pt.cur,{color:'#ff7a00',weight:3,dashArray:'6 4',interactive:false}).addTo(ptG); pt.cur.forEach(q=>L.circleMarker(q,{radius:5,color:'#fff',weight:2,fillColor:'#ff7a00',fillOpacity:1,interactive:false}).addTo(ptG)); }
 }
 function ptStart(){ if(typeof dStop==='function'&&dr.on) dStop(); if(typeof rulerOff==='function') rulerOff(); pt.on=true; pt.cur=[]; map.doubleClickZoom.disable(); document.body.classList.add('ptdraw'); ptRedraw(); ptUI(); }
-function ptStop(){ if(!pt.on) return; pt.on=false; pt.cur=[]; ptRub.setLatLngs([]); if(map.hasLayer(ptRub)) map.removeLayer(ptRub); map.doubleClickZoom.enable(); document.body.classList.remove('ptdraw'); ptRedraw(); ptUI(); }
+function ptStop(){ if(!pt.on) return; ptInd(null); pt.on=false; pt.cur=[]; ptRub.setLatLngs([]); if(map.hasLayer(ptRub)) map.removeLayer(ptRub); map.doubleClickZoom.enable(); document.body.classList.remove('ptdraw'); ptRedraw(); ptUI(); }
 function ptFinish(){ if(!pt.on||pt.cur.length<3) return; pt.rings.push(pt.cur.slice()); pt.cur=[]; ptRub.setLatLngs([]); ptRun(); }
 $('ptstart').onclick=()=>{ pt.on?ptStop():ptStart(); }; $('ptfin').onclick=ptFinish;
 $('ptundo').onclick=()=>{ if(pt.cur.length){ pt.cur.pop(); ptRedraw(); ptUI(); } };
@@ -1764,9 +1782,9 @@ $('ptclr').onclick=()=>{ ptStop(); pt.rings=[]; pt.cur=[]; pt.Aov=null; pt.res=n
 $('ptA').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); pt.Aov=v>0?v:null; ptRun(); };
 $('ptAauto').onclick=()=>{ pt.Aov=null; ptRun(); };
 { const me=$('map');
-  me.addEventListener('click',e=>{ if(!pt.on||e.target.closest('.leaflet-control')||e.target.closest('.ptv')) return; e.stopPropagation(); e.preventDefault(); map.closePopup(); const q=map.mouseEventToLatLng(e); pt.cur.push([q.lat,q.lng]); ptRedraw(); ptUI(); },true);
+  me.addEventListener('click',e=>{ if(!pt.on||e.target.closest('.leaflet-control')||e.target.closest('.ptv')) return; e.stopPropagation(); e.preventDefault(); map.closePopup(); const q=map.mouseEventToLatLng(e), sn=ptSnap([q.lat,q.lng],e.altKey); pt.cur.push(sn||[q.lat,q.lng]); ptInd(null); ptRedraw(); ptUI(); },true);
   me.addEventListener('dblclick',e=>{ if(!pt.on||e.target.closest('.leaflet-control')) return; e.stopPropagation(); e.preventDefault(); if(pt.cur.length>=4) pt.cur.pop(); ptFinish(); },true);   // o 2º clique do duplo já entrou como vértice repetido
-  map.on('mousemove',e=>{ if(!pt.on||!pt.cur.length){ return; } if(!map.hasLayer(ptRub)) ptRub.addTo(map); ptRub.setLatLngs([pt.cur[pt.cur.length-1],[e.latlng.lat,e.latlng.lng]]); });
+  map.on('mousemove',e=>{ if(!pt.on) return; const q=[e.latlng.lat,e.latlng.lng], sn=ptSnap(q,e.originalEvent&&e.originalEvent.altKey); ptInd(sn); if(!pt.cur.length) return; if(!map.hasLayer(ptRub)) ptRub.addTo(map); ptRub.setLatLngs([pt.cur[pt.cur.length-1],sn||q]); });
   document.addEventListener('keydown',e=>{ if(!pt.on||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||''))) return;
     if(e.key==='Enter'){ e.preventDefault(); ptFinish(); } else if(e.key==='Escape'){ ptStop(); } else if(e.key==='Backspace'){ e.preventDefault(); pt.cur.pop(); ptRedraw(); ptUI(); } }); }
 try{ const o=JSON.parse(localStorage.getItem(PTK)||'null'); if(o&&Array.isArray(o.rings)){ pt.rings=o.rings.filter(r=>Array.isArray(r)&&r.length>=3&&r.every(q=>q&&isFinite(q[0])&&isFinite(q[1]))); pt.Aov=o.A>0?o.A:null; } }catch(e){}
