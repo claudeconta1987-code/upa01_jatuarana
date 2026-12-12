@@ -750,6 +750,7 @@ td.hi{color:#d6453d;font-weight:600}
 .nl .n{color:var(--muted);font-size:11.5px;white-space:nowrap}
 .sw{font-size:14px;line-height:1;display:inline-block;width:1em;text-align:center} .clsleg{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px;align-items:center}
 .ptbox{margin:8px 0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 5%,transparent)} .ptsum{margin:6px 0;padding:9px 11px;border-radius:9px;background:var(--surface);border:1.5px solid #19a35a} .ptsum .big{font:700 20px/1.2 var(--font-head)} .ptsum .big small{font:500 12px var(--font-body);color:var(--muted,#667)} .ptsum .sp{margin-top:6px;font-size:12.5px;line-height:1.45} .ptsum .sp b{font-weight:700} .ptt{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed} .ptt th:nth-child(1){width:40%} .ptt th:nth-child(2){width:24%} .ptt td{overflow-wrap:anywhere} .ptt th{text-align:left;font-weight:600;padding:3px 6px;color:var(--muted,#667)} .ptt td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:top} .ptt small{display:block;color:var(--muted,#667);font-size:11.5px}
+.ptlb{transform:translate(-50%,-50%);white-space:nowrap;font:700 11px var(--font-body);color:#7a3b00;background:rgba(255,255,255,.85);border:1px solid #b35900;border-radius:4px;padding:1px 5px} .ptchip[aria-pressed=true]{background:#ff7a00;color:#fff;border-color:#b35900}
 .ptv{width:12px;height:12px;border-radius:3px;background:#ff7a00;border:2px solid #fff;box-shadow:0 0 0 1px #7a3b00;cursor:move} .ptv.f{background:#fff;border-color:#ff7a00;cursor:crosshair} body.ptdraw .leaflet-container{cursor:crosshair}
 .utgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:4px;margin:8px 0}
 .utc{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:5px 0;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
@@ -1008,11 +1009,13 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="utgrid" id="pjgrid"></div>
     <div class="ptbox" id="ptbox">
       <b>UT redesenhada</b> <span id="ptcnt" class="src"></span>
-      <p class="src" style="margin:4px 0 6px">Desenhe no mapa uma UT que pegue só <b>parte</b> de UTs vizinhas. A projeção usa só as árvores de dentro do desenho e a <b>área efetiva</b> (sem APP). Clique para marcar os vértices; duplo clique ou Enter conclui a parte (para acrescentar outra parte, clique em Desenhar UT de novo); Backspace desfaz; Esc sai. Depois arraste os vértices para ajustar (clique direito apaga).</p>
+      <p class="src" style="margin:4px 0 6px">Desenhe no mapa UTs novas que peguem só <b>parte</b> de UTs vizinhas (use <b>+ Nova UT</b> para cada uma). A projeção usa só as árvores de dentro do desenho e a <b>área efetiva</b> (sem APP). Clique para marcar os vértices; duplo clique ou Enter conclui a parte (para acrescentar outra parte, clique em Desenhar UT de novo); Backspace desfaz; Esc sai. Depois arraste os vértices para ajustar (clique direito apaga).</p>
+      <div class="brow" id="ptlist" style="margin:2px 0 6px"></div>
       <label class="chk" style="padding-top:0"><input type="checkbox" id="ptsnap" checked><span><b>Grudar nas UTs</b>: o vértice cola no canto ou na borda de UT mais perto (segure Alt para desligar)</span></label>
-      <div class="brow"><button type="button" class="btn pri sm" id="ptstart">Desenhar UT</button><button type="button" class="btn sm" id="ptfin" disabled>Concluir parte</button><button type="button" class="btn sm" id="ptundo" disabled>Desfazer ponto</button><button type="button" class="btn sm" id="ptuse" hidden>Projetar o desenho</button><button type="button" class="btn sm" id="ptclr">Apagar desenho</button></div>
+      <div class="brow"><button type="button" class="btn pri sm" id="ptstart">Desenhar UT</button><button type="button" class="btn sm" id="ptfin" disabled>Concluir parte</button><button type="button" class="btn sm" id="ptundo" disabled>Desfazer ponto</button><button type="button" class="btn sm" id="ptuse" hidden>Projetar o desenho</button><button type="button" class="btn sm" id="ptclr">Apagar esta UT</button></div>
       <div class="src" id="ptlive" style="margin:6px 0"></div>
       <div id="ptsum" class="ptsum" hidden></div>
+      <div id="ptall" hidden></div>
       <div class="brow" style="align-items:center;gap:6px" id="ptarow" hidden>Área efetiva <input type="number" class="inp" id="ptA" aria-label="Área efetiva em hectares" min="0.1" step="0.1" style="width:90px"> ha <button type="button" class="btn sm" id="ptAauto" title="Volta ao valor calculado (área de cada UT sem APP, na proporção desenhada)">usar a calculada</button></div>
       <div class="tw" tabindex="0" role="region" aria-label="Partes da UT redesenhada" style="margin-top:6px" id="pttw" hidden><table id="pttbl"><thead><tr><th>UT de origem</th><th title="Área do desenho que cai dentro da UT">ha dentro</th><th title="Parte da UT que ficou dentro do desenho">% da UT</th><th title="Área da UT sem APP (planilha) × % da UT dentro do desenho">ha sem APP</th></tr></thead><tbody></tbody></table></div>
     </div>
@@ -1578,7 +1581,7 @@ function pjRun(keep){
   $('pjsug').innerHTML='';
   if(!sel.length){ pjRes=null; pjCls=new Int8Array(PN).fill(-1); pjChg=[]; pjAll=[]; }
   else { pjRes=pjCalc(sel); pjRes.noR1=pjR1Cfg(true)?pjCalc(sel,true).T:null; pjCls=pjRes.cls; pjChg=[]; pjAll=[]; for(let i=0;i<TN+R2.length;i++) if(pjCls[i]>=0){ pjAll.push(i); if(pjCls[i]!==Pcur[i]) pjChg.push(i); } }
-  pjRender(); if(typeof ptSum==='function') ptSum(); treesDraw(); }
+  pjRender(); if(typeof ptSum==='function'){ ptSum(); ptAllUI(); } treesDraw(); }
 let r1Res=null, r1T=0;
 function r1Scope(){ const t=String($('r1uts').value||'').trim(); if(!t) return PUT.slice(); const o=new Set(); t.split(/[,;\s]+/).forEach(x=>{ const m=x.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/); if(!m) return; let a=+m[1], b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a]; for(let u=a;u<=b;u++) if(PUT.includes(u)) o.add(u); }); return [...o].sort((a,b)=>a-b); }
 function r1Run(){ const cfg=pjR1Cfg(), st=$('r1stats'), tb=$('r1tbl'), nt=$('r1note'); window.__r1Chip='';
@@ -1680,16 +1683,21 @@ const pjPop=i=>{ if(!pjSet.size||pjCls[i]<0) return ''; return `<span>Projeção
 $('pjxl').onclick=()=>{
   if(!pjRes){ $('pjnote').textContent='Marque as UTs da junta antes de baixar o Excel.'; return; }
   const H=s=>({v:s,s:1}), N=(v,s)=>({v,s}), {T,rows}=pjRes, q=x=>Math.round(x*1000)/1000, dsc=['Corte','Remanescente 2'];
-  const head=['Espécie (nome comercial)','Indivíduos acima do DMC (junta)','Densidade da junta (árv./100 ha)','Classe da junta','UTs separadas restritas','UTs com a espécie','Remanescentes exigidos (soma das UTs separadas)','Remanescentes exigidos (junta)','Rem. 2 atual (árv.)','Rem. 2 projetada (árv.)','Passam a Corte (árv.)','Passam a Rem. 2 (árv.)','Corte atual (árv.)','Corte projetado (árv.)','Corte atual (m³)','Corte projetado (m³)','Δ volume de corte (m³)'].map(H);
-  const body=rows.map(R=>[TR.sp[R.k],N(R.F,4),N(Math.round(R.G*100)/100,8),R.J,N(R.restr,4),N(R.nU,4),N(R.Msep,4),N(R.M,4),N(R.r0,4),N(R.r1,4),N(R.toC,4),N(R.toR,4),N(R.c0,4),N(R.c1,4),N(q(R.v0),3),N(q(R.v1),3),N(q(R.v1-R.v0),3)]);
-  body.push([N('Total',6),'','','','','','','',N(T.r0,4),N(T.r1,4),N(T.toC,4),N(T.toR,4),N(T.c0,4),N(T.c1,4),N(q(T.v0),7),N(q(T.v1),7),N(q(T.v1-T.v0),7)]);
+  const head=['Espécie (nome comercial)','Indivíduos acima do DMC (junta)','Densidade da junta (árv./100 ha)','Classe da junta','UTs separadas restritas','UTs com a espécie','Remanescentes exigidos (soma das UTs separadas)','Remanescentes exigidos (junta)','Rem. 2 atual (árv.)','Rem. 2 projetada (árv.)','Passam a Corte (árv.)','Passam a Rem. 2 (árv.)','Corte atual (árv.)','Corte projetado (árv.)','Corte atual (m³)','Corte projetado (m³)','Δ volume de corte (m³)','Nº das árvores que passam a Corte (UT nº)','Nº das árvores que passam a Rem. 2 (UT nº)'].map(H);
+  const numL=(k,cl)=>pjChg.filter(i=>Psp[i]===k&&pjCls[i]===cl).sort((a,b)=>Put[a]-Put[b]||a-b).map(i=>{ const r=i<TN?TR.t[i]:R2[i-TN]; return 'UT '+Put[i]+' nº '+(r[8]??''); }).join('; ');
+  const body=rows.map(R=>[TR.sp[R.k],N(R.F,4),N(Math.round(R.G*100)/100,8),R.J,N(R.restr,4),N(R.nU,4),N(R.Msep,4),N(R.M,4),N(R.r0,4),N(R.r1,4),N(R.toC,4),N(R.toR,4),N(R.c0,4),N(R.c1,4),N(q(R.v0),3),N(q(R.v1),3),N(q(R.v1-R.v0),3),numL(R.k,0),numL(R.k,1)]);
+  body.push([N('Total',6),'','','','','','','',N(T.r0,4),N(T.r1,4),N(T.toC,4),N(T.toR,4),N(T.c0,4),N(T.c1,4),N(q(T.v0),7),N(q(T.v1),7),N(q(T.v1-T.v0),7),'','']);
   const h2=['UT','Faixa','Nº árvore','Espécie (nome comercial)','Nome vulgar','DAP (cm)','Altura comercial (m)','Volume (m³)','Classe atual','Classe projetada','Longitude','Latitude'].map(H);
   const ch=pjChg.slice().sort((a,b)=>Put[a]-Put[b]||Psp[a]-Psp[b]||a-b).map(i=>{ const r=i<TN?TR.t[i]:R2[i-TN], vn=Pvn[i]>=0?VN[Pvn[i]]:'';
     return [N(Put[i],4),i<TN?r[7]||'':r[7]||'',i<TN?r[8]||'':r[8]||'',TR.sp[Psp[i]],vn,N(r[4],2),N(r[5],2),N(q(r[3]),3),dsc[Pcur[i]],dsc[pjCls[i]],N(r[0],5),N(r[1],5)]; });
+  const h3=['UT','Faixa','Nº árvore','Espécie (nome comercial)','Nome vulgar','DAP (cm)','CAP (cm)','Altura comercial (m)','Volume (m³)','Classe atual','Classe projetada','Muda de classe?','Longitude','Latitude'].map(H);
+  const all=pjAll.filter(i=>i<TN+R2.length).sort((a,b)=>Put[a]-Put[b]||Psp[a]-Psp[b]||((a<TN?TR.t[a]:R2[a-TN])[8]||0)-((b<TN?TR.t[b]:R2[b-TN])[8]||0)).map(i=>{ const r=i<TN?TR.t[i]:R2[i-TN], vn=Pvn[i]>=0?VN[Pvn[i]]:'', ch=pjCls[i]!==Pcur[i];
+    return [N(Put[i],4),r[7]??'',r[8]===undefined||r[8]===null?'':N(r[8],4),TR.sp[Psp[i]],vn,N(r[4],2),N(Math.round(r[4]*Math.PI*10)/10,2),N(r[5],2),N(q(r[3]),3),dsc[Pcur[i]],dsc[pjCls[i]],ch?'sim':'não',N(r[0],5),N(r[1],5)]; });
+  (pjRes.r1l||[]).forEach(j=>{ const x=PJR1[j]; all.push([N(x[0],4),'','(sem nº no inventário)',TR.sp[x[1]],x[3]?TR.sp[x[1]]:'',N(x[2],2),N(Math.round(x[2]*Math.PI*10)/10,2),'','','Remanescente 1','Remanescente (cenário Rem. 1)','–',N(x[4],5),N(x[5],5)]); });
   const sel=pjReg?pjReg.uts:[...pjSet].sort((a,b)=>a-b);
-  const par=[[H('Parâmetro'),H('Valor')],['Mapa','UPA 01 · UMF I · FLONA Jatuarana'],['Gerado em',new Date().toLocaleString('pt-BR')],['UTs juntadas',pjReg?'UT redesenhada (partes das UTs '+pjUtList(pjSet)+')':pjUtList(pjSet)],['Espécies simuladas (nome comercial)','IPÊ ROXO e IPÊ AMARELO'],['Área da junta, sem APP (ha)',N(Math.round(T.A*100)/100,8)],['Árvores acima do DMC na junta (Corte + Rem. 2)',N(T.elig,4)],['Corte atual → projetado (árv.)',`${f0(T.c0)} → ${f0(T.c1)}`],['Corte atual → projetado (m³)',`${f1(T.v0)} → ${f1(T.v1)}`],['Rem. 2 atual → projetada (árv.)',`${f0(T.r0)} → ${f0(T.r1)}`],
+  const par=[[H('Parâmetro'),H('Valor')],['Mapa','UPA 01 · UMF I · FLONA Jatuarana'],['Gerado em',new Date().toLocaleString('pt-BR')],['UTs juntadas',pjReg?'UT redesenhada (partes das UTs '+pjUtList(pjSet)+')':pjUtList(pjSet)],['Espécies simuladas (nome comercial)','IPÊ ROXO e IPÊ AMARELO'],['Área da junta, sem APP (ha)',N(Math.round(T.A*100)/100,8)],...(pjReg?[['Área desenhada, bruta (ha)',N(Math.round(pjReg.gross*100)/100,8)],['Origem da área efetiva',pt.Aov>0?'valor digitado':'calculada: fração de cada UT dentro do desenho × área da UT sem APP (planilha)'],['Partes (UT: ha dentro · % da UT)',pjReg.parts.map(q=>'UT '+q.u+': '+f1(q.ha)+' ha · '+f1(q.f*100)+'%').join(' | ')]]:[]),['Árvores acima do DMC na junta (Corte + Rem. 2)',N(T.elig,4)],['Corte atual → projetado (árv.)',`${f0(T.c0)} → ${f0(T.c1)}`],['Corte atual → projetado (m³)',`${f1(T.v0)} → ${f1(T.v1)}`],['Rem. 2 atual → projetada (árv.)',`${f0(T.r0)} → ${f0(T.r1)}`],
     ['Regra',"Igual à da planilha (R2 por UT + espécie), aplicada à junta como uma única UT"],['Densidade','indivíduos acima do DMC (inclui porta-sementes) ÷ área sem APP × 100'],['Espécie prioritária (IN Ibama 28/2024)','"Rara" é da UPA, não da junta: < 5 árv./100 ha com DAP ≥ 20 cm (área líquida da UPA, 4.352,4 ha), exploração proibida. IPÊ AMARELO (12,8) e IPÊ ROXO (8,5) não são raras'],['Demais espécies','≤ piso (árv./100 ha): "Pouco abundante" (retém todas)'],['Espécie "Normal"','retém o maior entre ⌈% mínimo × indivíduos⌉ e ⌈piso × área ÷ 100⌉'],['Quais árvores ficam','as de menor DAP; nomes vulgares prioritários primeiro; empate: quem já era Rem. 2'],['Nome vulgar "reter 100%"','permanece Remanescente 2'],['Cenário Rem. 1 como remanescente',(()=>{ const c=pjR1Cfg(); return c?`ATIVO: ${f0(pjRes.T.s1)} árvores de Rem. 1 de ipê com DAP de ${c.a} a ${c.b} cm disponíveis como remanescentes${c.v?' (só nome vulgar IPÊ ROXO/AMARELO)':''}`:'não aplicado'; })()],['Observação','Simulação para apoio ao planejamento; não substitui a validação do órgão ambiental.']];
-  const blob=xlsxBlob([{name:'Resumo por espécie',widths:[26,14,14,16,12,12,16,14,12,12,12,12,12,12,13,13,14],rows:[head].concat(body),filter:true,freeze:true},{name:'Árvores que mudam',widths:[6,7,9,26,22,10,12,12,16,16,12,12],rows:[h2].concat(ch),filter:true,freeze:true},{name:'Parâmetros',widths:[44,70],rows:par,freeze:false}]);
+  const blob=xlsxBlob([{name:'Resumo por espécie',widths:[26,14,14,16,12,12,16,14,12,12,12,12,12,12,13,13,14,40,40],rows:[head].concat(body),filter:true,freeze:true},{name:'Árvores que mudam',widths:[6,7,9,26,22,10,12,12,16,16,12,12],rows:[h2].concat(ch),filter:true,freeze:true},{name:'Árvores da seleção',widths:[6,7,12,26,22,10,10,12,12,16,24,12,12,12],rows:[h3].concat(all),filter:true,freeze:true},{name:'Parâmetros',widths:[44,70],rows:par,freeze:false}]);
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=pjReg?'projecao_remanescentes_UT_redesenhada_UPA01.xlsx':'projecao_remanescentes_UTs_'+(sel.length>6?sel.length+'UTs':sel.map(u=>String(u).padStart(2,'0')).join('-'))+'_UPA01.xlsx'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
   $('pjnote').textContent=`Excel gerado: ${rows.length} espécies · ${f0(ch.length)} árvores mudam de classe · Δ corte ${f1(T.v1-T.v0)} m³.`; };
 pjRender();
@@ -1716,13 +1724,13 @@ $('pjkml').onclick=()=>{
   const n=B.toC.length+B.toR.length+B.fc.length+B.fr.length+r1.length; $('pjnote').textContent=`KML gerado: contorno + ${f0(n)} pontos (${B.toC.length} passam a Corte, ${B.toR.length} passam a Rem. 2).`; };
 
 /* ===== UT redesenhada: desenho livre sobre as UTs; área efetiva = Σ (fração de cada UT dentro × área da UT sem APP) ===== */
-const PTK='upa01_pt_v1', pt={on:false,cur:[],rings:[],Aov:null,res:null}, ptG=L.layerGroup().addTo(map), ptRub=L.polyline([],{color:'#ff7a00',weight:2,dashArray:'5 5',interactive:false});
+const PTK='upa01_pt_v1', pt={on:false,cur:[],rings:[],Aov:null,res:null,list:[{rings:[],Aov:null}],act:0}, ptG=L.layerGroup().addTo(map), ptRub=L.polyline([],{color:'#ff7a00',weight:2,dashArray:'5 5',interactive:false});
 const ptLL=r=>[r[1],r[0]];    // anel guardado em [lat,lng] (Leaflet); ptLL só converte [lng,lat] → [lat,lng]
 const ptInRing=(ring,lat,lng)=>{ let c=false; for(let i=0,j=ring.length-1;i<ring.length;j=i++){ const a=ring[i], b=ring[j]; if((a[0]>lat)!==(b[0]>lat)&&lng<(b[1]-a[1])*(lat-a[0])/(b[0]-a[0])+a[1]) c=!c; } return c; };
 const ptBB=ring=>{ let a=1e9,b=-1e9,c=1e9,d=-1e9; ring.forEach(q=>{ if(q[0]<a)a=q[0]; if(q[0]>b)b=q[0]; if(q[1]<c)c=q[1]; if(q[1]>d)d=q[1]; }); return [a,b,c,d]; };   // [latMin,latMax,lngMin,lngMax]
 function ptUtBB(u){ if(u._bb) return u._bb; let a=1e9,b=-1e9,c=1e9,d=-1e9; u.p.forEach(po=>po.forEach(ri=>ri.forEach(q=>{ if(q[1]<a)a=q[1]; if(q[1]>b)b=q[1]; if(q[0]<c)c=q[0]; if(q[0]>d)d=q[0]; }))); return u._bb=[a,b,c,d]; }
-function ptCompute(){
-  const rings=pt.rings.filter(r=>r.length>=3); if(!rings.length) return null;
+function ptCompute(ringsIn){
+  const rings=ringsIn.filter(r=>r.length>=3); if(!rings.length) return null;
   const bbs=rings.map(ptBB); let la0=1e9,la1=-1e9,ln0=1e9,ln1=-1e9; bbs.forEach(b=>{ la0=Math.min(la0,b[0]); la1=Math.max(la1,b[1]); ln0=Math.min(ln0,b[2]); ln1=Math.max(ln1,b[3]); });
   const cand=D.uts.filter(u=>{ const b=ptUtBB(u); return !(b[1]<la0||b[0]>la1||b[3]<ln0||b[2]>ln1); });
   let Y0=la0,Y1=la1,X0=ln0,X1=ln1; cand.forEach(u=>{ const b=ptUtBB(u); Y0=Math.min(Y0,b[0]); Y1=Math.max(Y1,b[1]); X0=Math.min(X0,b[2]); X1=Math.max(X1,b[3]); });
@@ -1739,8 +1747,8 @@ function ptCompute(){
   const gross=nm*ha, out=Math.max(0,gross-sIn), aCalc=parts.reduce((a,q)=>a+q.a,0)+out;   // área fora de qualquer UT entra sem desconto (não há APP para ela)
   return {rings,parts,gross,out,aCalc};
 }
-function ptRegion(c){
-  const A=pt.Aov>0?pt.Aov:c.aCalc, sc=c.aCalc>0?A/c.aCalc:1, inn=new Uint8Array(PN), bbs=c.rings.map(ptBB);
+function ptRegion(c,Aov){
+  const A=Aov>0?Aov:c.aCalc, sc=c.aCalc>0?A/c.aCalc:1, inn=new Uint8Array(PN), bbs=c.rings.map(ptBB);
   const inside=(lat,lng)=>{ for(let k=0;k<c.rings.length;k++){ const b=bbs[k]; if(lat<b[0]||lat>b[1]||lng<b[2]||lng>b[3]) continue; if(ptInRing(c.rings[k],lat,lng)) return true; } return false; };
   for(let i=0;i<TN;i++){ const r=TR.t[i]; if(inside(r[1],r[0])) inn[i]=1; }
   for(let j=0;j<R2.length;j++){ const r=R2[j]; if(inside(r[1],r[0])) inn[TN+j]=1; }
@@ -1749,16 +1757,31 @@ function ptRegion(c){
   const r1in=new Uint8Array(PJR1.length); PJR1.forEach((x,j)=>{ if(inside(x[5],x[4])) r1in[j]=1; });
   return {uts:c.parts.map(q=>q.u),in:inn,parts:c.parts,A,sc,r1in,gross:c.gross,out:c.out,aCalc:c.aCalc};
 }
-const ptSave=()=>{ try{ localStorage.setItem(PTK,JSON.stringify({rings:pt.rings,A:pt.Aov})); }catch(e){} };
+const ptStash=()=>{ const u=pt.list[pt.act]; if(u){ u.rings=pt.rings; u.Aov=pt.Aov; } };
+const ptSave=()=>{ ptStash(); try{ localStorage.setItem(PTK,JSON.stringify({uts:pt.list.map(u=>({rings:u.rings,A:u.Aov})),act:pt.act})); }catch(e){} };
+function ptLoadAct(i){ pt.act=Math.max(0,Math.min(pt.list.length-1,i)); const u=pt.list[pt.act]; pt.rings=u.rings; pt.Aov=u.Aov>0?u.Aov:null; pt.cur=[]; }
+function ptCalcUt(u){ const rr=u.rings.filter(r=>r.length>=3); if(!rr.length) return null; const key=JSON.stringify(rr); if(u._k!==key){ u._c=ptCompute(rr); u._k=key; } return u._c; }
 function ptRun(){   // recalcula geometria + projeção
-  ptRedraw(); const c=pt.rings.filter(r=>r.length>=3).length?ptCompute():null; pt.res=c;
+  ptRedraw(); const c=ptCalcUt(pt.list[pt.act]); pt.res=c;
   if(!c||!c.parts.length){ pjReg=null; if(!c){ pjSet.clear(); } else { pjSet.clear(); } pjRun(true); ptUI(); ptSave(); return; }
-  pjReg=ptRegion(c); pjSet.clear(); pjReg.uts.forEach(u=>pjSet.add(u)); pjRun(true); ptUI(); ptSave(); }
+  pjReg=ptRegion(c,pt.Aov); pjSet.clear(); pjReg.uts.forEach(u=>pjSet.add(u)); pjRun(true); ptUI(); ptSave(); }
+function ptAllUI(){ const el=$('ptall'); if(!el) return; const U=pt.list.map((u,k)=>({u,k,c:ptCalcUt(u)})).filter(x=>x.c&&x.c.parts.length);
+  if(U.length<2){ el.hidden=true; el.innerHTML=''; return; }
+  const keep=pjReg, rows=[]; let T0=0,T1=0,V0=0,V1=0,A=0,Ng=0;
+  U.forEach(x=>{ const reg=ptRegion(x.c,x.u.Aov); pjReg=reg; let res; try{ res=pjCalc(reg.uts); }finally{ pjReg=keep; }
+    let n=0,c0=0,c1=0,v0=0,v1=0; for(let i=0;i<TN+R2.length;i++){ if(res.cls[i]<0) continue; const k=Psp[i]; if(!(Pvn[i]>=0&&VN[Pvn[i]]===TR.sp[k])) continue; n++; if(!Pcur[i]){ c0++; v0+=Pv[i]; } if(!res.cls[i]){ c1++; v1+=Pv[i]; } }
+    rows.push({k:x.k,A:reg.A,n,c0,c1,v0,v1}); T0+=c0; T1+=c1; V0+=v0; V1+=v1; A+=reg.A; Ng+=n; });
+  const sg=v=>v>0?'+':v<0?'−':'';
+  el.hidden=false; el.innerHTML=`<div class="tw" style="margin-top:8px" tabindex="0" role="region" aria-label="Todas as UTs redesenhadas"><table class="ptt" style="table-layout:auto"><thead><tr><th>UT redesenhada</th><th>ha efetivos</th><th title="Ipês de nome vulgar ipê acima do DMC">ipês</th><th>Corte hoje → projetado</th><th>m³ projetado</th></tr></thead><tbody>`
+   +rows.map(r=>`<tr data-i="${r.k}" style="cursor:pointer"${r.k===pt.act?' class="on"':''}><td><b>UT ${r.k+1}</b>${r.k===pt.act?' (ativa)':''}</td><td>${f1(r.A)}</td><td>${f0(r.n)}</td><td>${f0(r.c0)} → <b>${f0(r.c1)}</b></td><td>${f1(r.v1)}</td></tr>`).join('')
+   +`<tr class="tot"><td><b>Total</b></td><td>${f1(A)}</td><td>${f0(Ng)}</td><td>${f0(T0)} → <b>${f0(T1)}</b> (${sg(T1-T0)}${f0(Math.abs(T1-T0))})</td><td>${f1(V1)} <small>(${sg(V1-V0)}${f1(Math.abs(V1-V0))})</small></td></tr></tbody></table></div>
+   <div class="src" style="margin-top:4px">Cada UT é calculada separada, com a própria área efetiva. Se dois desenhos se sobrepõem, as árvores da sobreposição contam nos dois. O Excel e o KML saem da UT ativa; toque numa linha para ativar outra.</div>`; }
 function ptUI(){
   const c=pt.res, live=$('ptlive'), n=pt.rings.filter(r=>r.length>=3).length;
-  $('ptstart').textContent=pt.on?'Parar de desenhar':'Desenhar UT'; $('ptstart').classList.toggle('pri',!pt.on);
-  $('ptfin').disabled=!(pt.on&&pt.cur.length>=3); $('ptundo').disabled=!(pt.on&&pt.cur.length); $('ptclr').disabled=!(n||pt.cur.length);
-  $('ptuse').hidden=!(n&&!pjReg&&c&&c.parts.length&&!pt.on); $('ptcnt').textContent=n?`(${n} parte${n>1?'s':''}${pjReg?' · '+f1(pjReg.A)+' ha efetivos':''})`:'';
+  $('ptlist').innerHTML=pt.list.map((u,k)=>`<button type="button" class="btn sm ptchip" data-i="${k}" aria-pressed="${k===pt.act}">UT ${k+1}${u.rings.some(r=>r.length>=3)?'':' (vazia)'}</button>`).join('')+'<button type="button" class="btn sm" data-new="1" title="Começa o desenho de outra UT">+ Nova UT</button>';
+  $('ptstart').textContent=pt.on?'Parar de desenhar':(n?'Adicionar parte':'Desenhar UT'); $('ptstart').classList.toggle('pri',!pt.on);
+  $('ptfin').disabled=!(pt.on&&pt.cur.length>=3); $('ptundo').disabled=!(pt.on&&pt.cur.length); $('ptclr').disabled=!(n||pt.cur.length||pt.list.length>1);
+  $('ptuse').hidden=!(n&&!pjReg&&c&&c.parts.length&&!pt.on); $('ptcnt').textContent=n?`(UT ${pt.act+1} · ${n} parte${n>1?'s':''}${pjReg?' · '+f1(pjReg.A)+' ha efetivos':''})`:'';
   const show=!!(c&&c.parts.length); $('ptarow').hidden=!show; $('pttw').hidden=!show;
   if(pt.on&&!pt.cur.length&&n){ live.innerHTML=`Parte concluída${pjReg?` · <b>${f1(pjReg.A)} ha</b> efetivos`:''}. Clique para desenhar outra parte ou Esc para sair.`; }
   else if(pt.on){ live.textContent=pt.cur.length?`${pt.cur.length} vértice${pt.cur.length>1?'s':''} na parte em desenho${pt.cur.length>=3?' · Enter ou duplo clique conclui':''}.`:'Clique no mapa para marcar o primeiro vértice.'; }
@@ -1784,9 +1807,11 @@ function ptSnap(q,alt,skip){   // q = [lat,lng]; devolve [lat,lng] grudado ou nu
     const dx=bx-ax, dy=by-ay, L2=dx*dx+dy*dy, t=L2?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2)):0, cx=ax+t*dx, cy=ay+t*dy, d=Math.hypot(px-cx,py-cy);
     if(d<bd){ bd=d; be=[cy/KY,cx/KX]; } V(ax,ay); }
   pt.rings.forEach((r,ri)=>r.forEach((v,vi)=>{ if(skip&&skip[0]===ri&&skip[1]===vi) return; V(v[1]*KX,v[0]*KY); })); pt.cur.forEach(v=>V(v[1]*KX,v[0]*KY));
+  pt.list.forEach((u,k)=>{ if(k!==pt.act) u.rings.forEach(r=>r.forEach(v=>V(v[1]*KX,v[0]*KY))); });
   if(bv&&bvd<=tv) return bv; if(be&&bd<=tol) return be; return null; }
 function ptRedraw(){
   ptG.clearLayers();
+  pt.list.forEach((u,k)=>{ if(k===pt.act) return; u.rings.forEach(r=>{ if(r.length>=3) L.polygon(r,{color:'#b35900',weight:2,dashArray:'6 4',opacity:.9,fillColor:'#b35900',fillOpacity:.06,interactive:false}).addTo(ptG); }); const f=u.rings.find(r=>r.length>=3); if(f){ const bb=ptBB(f); L.marker([(bb[0]+bb[1])/2,(bb[2]+bb[3])/2],{interactive:false,icon:L.divIcon({className:'',html:'<div class="ptlb">UT redesenhada '+(k+1)+'</div>',iconSize:[0,0]})}).addTo(ptG); } });
   pt.rings.forEach((r,ri)=>{ L.polygon(r,{color:'#ff7a00',weight:3,opacity:.95,fillColor:'#ff7a00',fillOpacity:.1,interactive:false}).addTo(ptG);
     r.forEach((q,vi)=>{ const m=L.marker(q,{draggable:true,icon:L.divIcon({className:'',html:'<div class="ptv"></div>',iconSize:[12,12],iconAnchor:[6,6]}),keyboard:false,zIndexOffset:900}).addTo(ptG);
       m.on('drag',e=>{ const q=[e.latlng.lat,e.latlng.lng], sn=ptSnap(q,e.originalEvent&&e.originalEvent.altKey,[ri,vi]); if(sn) m.setLatLng(sn); r[vi]=sn||q; ptInd(sn); }); m.on('dragend',()=>{ ptInd(null); ptRun(); });
@@ -1799,7 +1824,11 @@ function ptFinish(){ if(!pt.on||pt.cur.length<3) return; pt.rings.push(pt.cur.sl
 $('ptstart').onclick=()=>{ pt.on?ptStop():ptStart(); }; $('ptfin').onclick=ptFinish;
 $('ptundo').onclick=()=>{ if(pt.cur.length){ pt.cur.pop(); ptRedraw(); ptUI(); } };
 $('ptuse').onclick=()=>{ ptRun(); };
-$('ptclr').onclick=()=>{ ptStop(); pt.rings=[]; pt.cur=[]; pt.Aov=null; pt.res=null; pjDropReg(); pjSet.clear(); pjRun(true); ptRedraw(); ptUI(); ptSave(); };
+$('ptclr').onclick=()=>{ ptStop(); ptStash(); pt.list.splice(pt.act,1); if(!pt.list.length) pt.list.push({rings:[],Aov:null}); ptLoadAct(Math.min(pt.act,pt.list.length-1)); pt.res=null; pjDropReg(); pjSet.clear(); ptRun(); };
+function ptSelect(i){ if(i===pt.act) return; ptStop(); ptStash(); ptLoadAct(i); pt.res=null; ptRun(); }
+function ptNew(){ ptStop(); ptStash(); if(!pt.rings.length){ /* UT ativa vazia: reaproveita */ } else { pt.list.push({rings:[],Aov:null}); ptLoadAct(pt.list.length-1); } pt.res=null; pjDropReg(); pjSet.clear(); pjRun(true); ptRedraw(); ptUI(); ptStart(); }
+$('ptall').onclick=e=>{ const tr=e.target.closest('tr[data-i]'); if(tr) ptSelect(+tr.dataset.i); };
+$('ptlist').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.new!==undefined) ptNew(); else if(b.dataset.i!==undefined) ptSelect(+b.dataset.i); };
 $('ptA').onchange=e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); pt.Aov=v>0?v:null; ptRun(); };
 $('ptAauto').onclick=()=>{ pt.Aov=null; ptRun(); };
 { const me=$('map');
@@ -1808,7 +1837,10 @@ $('ptAauto').onclick=()=>{ pt.Aov=null; ptRun(); };
   map.on('mousemove',e=>{ if(!pt.on) return; const q=[e.latlng.lat,e.latlng.lng], sn=ptSnap(q,e.originalEvent&&e.originalEvent.altKey); ptInd(sn); if(!pt.cur.length) return; if(!map.hasLayer(ptRub)) ptRub.addTo(map); ptRub.setLatLngs([pt.cur[pt.cur.length-1],sn||q]); });
   document.addEventListener('keydown',e=>{ if(!pt.on||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||''))) return;
     if(e.key==='Enter'){ e.preventDefault(); ptFinish(); } else if(e.key==='Escape'){ ptStop(); } else if(e.key==='Backspace'){ e.preventDefault(); pt.cur.pop(); ptRedraw(); ptUI(); } }); }
-try{ const o=JSON.parse(localStorage.getItem(PTK)||'null'); if(o&&Array.isArray(o.rings)){ pt.rings=o.rings.filter(r=>Array.isArray(r)&&r.length>=3&&r.every(q=>q&&isFinite(q[0])&&isFinite(q[1]))); pt.Aov=o.A>0?o.A:null; } }catch(e){}
+try{ const o=JSON.parse(localStorage.getItem(PTK)||'null'); const ok=rr=>(Array.isArray(rr)?rr:[]).filter(r=>Array.isArray(r)&&r.length>=3&&r.every(q=>q&&isFinite(q[0])&&isFinite(q[1])));
+  if(o&&Array.isArray(o.uts)){ const L2=o.uts.map(u=>({rings:ok(u&&u.rings),Aov:u&&u.A>0?u.A:null})).filter(u=>u.rings.length); if(L2.length){ pt.list=L2; pt.act=Math.min(Math.max(0,+o.act||0),L2.length-1); } }
+  else if(o&&Array.isArray(o.rings)){ const rr=ok(o.rings); if(rr.length) pt.list=[{rings:rr,Aov:o.A>0?o.A:null}]; } }catch(e){}
+ptLoadAct(pt.act);
 ptUI(); if(pt.rings.length) ptRun();
 
 function ptSum(){ const el=$('ptsum'); if(!el) return; if(!pjReg||!pjRes){ el.hidden=true; el.innerHTML=''; return; }
