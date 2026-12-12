@@ -1008,7 +1008,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
     <div class="utgrid" id="pjgrid"></div>
     <div class="ptbox" id="ptbox">
       <b>UT redesenhada</b> <span id="ptcnt" class="src"></span>
-      <p class="src" style="margin:4px 0 6px">Desenhe no mapa uma UT que pegue só <b>parte</b> de UTs vizinhas. A projeção usa só as árvores de dentro do desenho e a <b>área efetiva</b> (sem APP). Clique para marcar os vértices; duplo clique ou Enter conclui a parte (dá para desenhar várias partes); Backspace desfaz; Esc sai. Depois arraste os vértices para ajustar (clique direito apaga).</p>
+      <p class="src" style="margin:4px 0 6px">Desenhe no mapa uma UT que pegue só <b>parte</b> de UTs vizinhas. A projeção usa só as árvores de dentro do desenho e a <b>área efetiva</b> (sem APP). Clique para marcar os vértices; duplo clique ou Enter conclui a parte (para acrescentar outra parte, clique em Desenhar UT de novo); Backspace desfaz; Esc sai. Depois arraste os vértices para ajustar (clique direito apaga).</p>
       <label class="chk" style="padding-top:0"><input type="checkbox" id="ptsnap" checked><span><b>Grudar nas UTs</b>: o vértice cola no canto ou na borda de UT mais perto (segure Alt para desligar)</span></label>
       <div class="brow"><button type="button" class="btn pri sm" id="ptstart">Desenhar UT</button><button type="button" class="btn sm" id="ptfin" disabled>Concluir parte</button><button type="button" class="btn sm" id="ptundo" disabled>Desfazer ponto</button><button type="button" class="btn sm" id="ptuse" hidden>Projetar o desenho</button><button type="button" class="btn sm" id="ptclr">Apagar desenho</button></div>
       <div class="src" id="ptlive" style="margin:6px 0"></div>
@@ -1016,7 +1016,7 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
       <div class="brow" style="align-items:center;gap:6px" id="ptarow" hidden>Área efetiva <input type="number" class="inp" id="ptA" aria-label="Área efetiva em hectares" min="0.1" step="0.1" style="width:90px"> ha <button type="button" class="btn sm" id="ptAauto" title="Volta ao valor calculado (área de cada UT sem APP, na proporção desenhada)">usar a calculada</button></div>
       <div class="tw" tabindex="0" role="region" aria-label="Partes da UT redesenhada" style="margin-top:6px" id="pttw" hidden><table id="pttbl"><thead><tr><th>UT de origem</th><th title="Área do desenho que cai dentro da UT">ha dentro</th><th title="Parte da UT que ficou dentro do desenho">% da UT</th><th title="Área da UT sem APP (planilha) × % da UT dentro do desenho">ha sem APP</th></tr></thead><tbody></tbody></table></div>
     </div>
-    <div class="brow"><button type="button" class="btn sm" id="pjnb">Sugerir UTs vizinhas</button><button type="button" class="btn sm" id="pjbest" title="Busca, entre UTs vizinhas, as junções que mais liberam corte de IPÊ">Buscar melhores junções</button><label class="src" style="display:inline-flex;align-items:center;gap:4px">até <input type="number" id="pjmx" min="2" max="8" value="4" style="width:46px" class="inp"> UTs</label><button type="button" class="btn sm" id="pjclr">Limpar</button><button type="button" class="btn pri sm" id="pjxl">Baixar Excel da projeção</button></div>
+    <div class="brow"><button type="button" class="btn sm" id="pjnb">Sugerir UTs vizinhas</button><button type="button" class="btn sm" id="pjbest" title="Busca, entre UTs vizinhas, as junções que mais liberam corte de IPÊ">Buscar melhores junções</button><label class="src" style="display:inline-flex;align-items:center;gap:4px">até <input type="number" id="pjmx" min="2" max="8" value="4" style="width:46px" class="inp"> UTs</label><button type="button" class="btn sm" id="pjclr">Limpar</button><button type="button" class="btn pri sm" id="pjxl">Baixar Excel da projeção</button><button type="button" class="btn pri sm" id="pjkml" title="Contorno da UT redesenhada (ou das UTs juntadas) e os ipês, por classe, para abrir no Google Earth / QGIS">Baixar KML da projeção</button></div>
     <div class="pjsug" id="pjsug"></div>
     <label class="chk"><input type="checkbox" id="pjmap" checked><span>Mostrar no mapa o que muda de classe</span></label>
     <label class="chk"><input type="checkbox" id="pjdim" checked><span>Esmaecer as demais árvores</span></label>
@@ -1694,6 +1694,27 @@ $('pjxl').onclick=()=>{
   $('pjnote').textContent=`Excel gerado: ${rows.length} espécies · ${f0(ch.length)} árvores mudam de classe · Δ corte ${f1(T.v1-T.v0)} m³.`; };
 pjRender();
 
+$('pjkml').onclick=()=>{
+  if(!pjRes){ $('pjnote').textContent='Monte a projeção (UTs juntadas ou UT redesenhada) antes de baixar o KML.'; return; }
+  const x=t=>esc(t), co=q=>`${q[0].toFixed(6)},${q[1].toFixed(6)},0`, dsc=['Corte','Remanescente 2'], {T,rows}=pjRes, cfg=pjR1Cfg(true);
+  const ST=[['toC','ff7ad219',1.3],['toR','ff552dff',1.3],['fc','ff5b9d2e',1.0],['fr','ff007aff',1.0],['r1','ffffa800',1.2]];
+  const sty=ST.map(a=>`<Style id="${a[0]}"><IconStyle><color>${a[1]}</color><scale>${a[2]}</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>`).join('')+`<Style id="pol"><LineStyle><color>ff007aff</color><width>3</width></LineStyle><PolyStyle><color>2a007aff</color></PolyStyle></Style>`;
+  const ringXml=r=>`<LinearRing><coordinates>${r.concat([r[0]]).map(q=>co(q)).join(' ')}</coordinates></LinearRing>`;   // r = [[lng,lat],...]
+  const lbl=pjReg?`UT redesenhada · ${f1(pjReg.A)} ha efetivos`:`UTs ${pjUtList(pjSet)} · ${f1(T.A)} ha`;
+  const resumo=`<![CDATA[<b>${x(lbl)}</b><br>Corte de ipê: ${f0(T.c0)} → <b>${f0(T.c1)}</b> árv. (${f1(T.v0)} → ${f1(T.v1)} m³)<br>Rem. 2: ${f0(T.r0)} → ${f0(T.r1)}<br>${rows.map(R=>x(TR.sp[R.k])+': '+f0(R.c1)+' p/ corte de '+f0(R.n)+' acima do DMC ('+f1(R.G)+' árv./100 ha)').join('<br>')}${cfg?'<br>Cenário Rem. 1: '+cfg.a+'–'+cfg.b+' cm':''}]]>`;
+  let pol='';
+  if(pjReg){ pol=`<Placemark><name>UT redesenhada</name><description>${resumo}</description><styleUrl>#pol</styleUrl><MultiGeometry>${pt.rings.filter(r=>r.length>=3).map(r=>`<Polygon><outerBoundaryIs>${ringXml(r.map(q=>[q[1],q[0]]))}</outerBoundaryIs></Polygon>`).join('')}</MultiGeometry></Placemark>`; }
+  else { pol=D.uts.filter(u=>pjSet.has(parseInt(u.ut,10))).map(u=>`<Placemark><name>UT ${x(u.ut)}</name><description>${resumo}</description><styleUrl>#pol</styleUrl><MultiGeometry>${u.p.map(po=>`<Polygon><outerBoundaryIs>${ringXml(po[0])}</outerBoundaryIs>${po.slice(1).map(h=>`<innerBoundaryIs>${ringXml(h)}</innerBoundaryIs>`).join('')}</Polygon>`).join('')}</MultiGeometry></Placemark>`).join(''); }
+  const B={toC:[],toR:[],fc:[],fr:[]};
+  for(const i of pjAll){ if(i>=TN+R2.length) continue; const r=i<TN?TR.t[i]:R2[i-TN], cu=Pcur[i], cl=pjCls[i], k=cl!==cu?(cl?'toR':'toC'):(cl?'fr':'fc'), vn=Pvn[i]>=0?VN[Pvn[i]]:'';
+    B[k].push(`<Placemark><name>${x(TR.sp[Psp[i]])} · CAP ${f0(r[4]*Math.PI)} cm</name><styleUrl>#${k}</styleUrl><description><![CDATA[<b>${x(TR.sp[Psp[i]])}</b>${vn&&vn!==TR.sp[Psp[i]]?' (nome vulgar: '+x(vn)+')':''}<br>UT ${Put[i]}${r[7]?' · faixa '+x(r[7]):''}${r[8]?' · nº '+x(r[8]):''}<br>DAP ${f1(r[4])} cm · volume ${f2(r[3])} m³<br>Hoje: ${dsc[cu]} → Projeção: <b>${dsc[cl]}</b>]]></description><Point><coordinates>${co([r[0],r[1]])}</coordinates></Point></Placemark>`); }
+  const r1=[]; (pjRes.r1l||[]).forEach(j=>{ const q=PJR1[j]; r1.push(`<Placemark><name>${x(TR.sp[q[1]])} · DAP ${f1(q[2])} cm (Rem. 1)</name><styleUrl>#r1</styleUrl><description>UT ${q[0]} · Rem. 1 do inventário completo, usado como remanescente no cenário ${cfg?cfg.a+'–'+cfg.b+' cm':''}</description><Point><coordinates>${co([q[4],q[5]])}</coordinates></Point></Placemark>`); });
+  const fold=(nm,arr)=>arr.length?`<Folder><name>${x(nm)} (${arr.length})</name>${arr.join('')}</Folder>`:'';
+  const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x('Projeção de ipê · UPA 01 · '+lbl)}</name><description>Gerado em ${new Date().toLocaleString('pt-BR')} · UPA 01 · UMF I · FLONA Jatuarana</description>${sty}`
+    +`<Folder><name>${pjReg?'UT redesenhada':'UTs juntadas'}</name>${pol}</Folder>`+fold('Passa a Corte',B.toC)+fold('Passa a Rem. 2',B.toR)+fold('Corte (sem mudança)',B.fc)+fold('Rem. 2 (sem mudança)',B.fr)+fold('Rem. 1 usados no cenário',r1)+`</Document></kml>`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([kml],{type:'application/vnd.google-earth.kml+xml'})); a.download=pjReg?'projecao_UT_redesenhada_UPA01.kml':'projecao_UTs_'+(pjSet.size>6?pjSet.size+'UTs':[...pjSet].sort((p,q)=>p-q).map(u=>String(u).padStart(2,'0')).join('-'))+'_UPA01.kml'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
+  const n=B.toC.length+B.toR.length+B.fc.length+B.fr.length+r1.length; $('pjnote').textContent=`KML gerado: contorno + ${f0(n)} pontos (${B.toC.length} passam a Corte, ${B.toR.length} passam a Rem. 2).`; };
+
 /* ===== UT redesenhada: desenho livre sobre as UTs; área efetiva = Σ (fração de cada UT dentro × área da UT sem APP) ===== */
 const PTK='upa01_pt_v1', pt={on:false,cur:[],rings:[],Aov:null,res:null}, ptG=L.layerGroup().addTo(map), ptRub=L.polyline([],{color:'#ff7a00',weight:2,dashArray:'5 5',interactive:false});
 const ptLL=r=>[r[1],r[0]];    // anel guardado em [lat,lng] (Leaflet); ptLL só converte [lng,lat] → [lat,lng]
@@ -1774,7 +1795,7 @@ function ptRedraw(){
 }
 function ptStart(){ if(typeof dStop==='function'&&dr.on) dStop(); if(typeof rulerOff==='function') rulerOff(); pt.on=true; pt.cur=[]; map.doubleClickZoom.disable(); document.body.classList.add('ptdraw'); ptRedraw(); ptUI(); }
 function ptStop(){ if(!pt.on) return; ptInd(null); pt.on=false; pt.cur=[]; ptRub.setLatLngs([]); if(map.hasLayer(ptRub)) map.removeLayer(ptRub); map.doubleClickZoom.enable(); document.body.classList.remove('ptdraw'); ptRedraw(); ptUI(); }
-function ptFinish(){ if(!pt.on||pt.cur.length<3) return; pt.rings.push(pt.cur.slice()); pt.cur=[]; ptRub.setLatLngs([]); ptRun(); }
+function ptFinish(){ if(!pt.on||pt.cur.length<3) return; pt.rings.push(pt.cur.slice()); pt.cur=[]; ptRub.setLatLngs([]); ptStop(); ptRun(); }   // sai do modo desenho: as árvores voltam a responder ao clique; para outra parte, “Desenhar UT” de novo
 $('ptstart').onclick=()=>{ pt.on?ptStop():ptStart(); }; $('ptfin').onclick=ptFinish;
 $('ptundo').onclick=()=>{ if(pt.cur.length){ pt.cur.pop(); ptRedraw(); ptUI(); } };
 $('ptuse').onclick=()=>{ ptRun(); };
