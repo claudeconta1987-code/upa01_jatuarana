@@ -1,21 +1,21 @@
 {
  "type": "FeatureCollection",
  "name": "UTs projetadas · UPA 01 · UMF I · FLONA Jatuarana",
- "generated": "2026-12-14T12:43:38.640Z",
+ "generated": "2026-12-14T17:13:01.037Z",
  "features": [
   {
    "type": "Feature",
    "properties": {
     "nome": "UT redesenhada 1",
     "ordem": 1,
-    "area_efetiva_ha": 111.22,
+    "area_efetiva_ha": 110.86,
     "area_manual": false,
-    "area_bruta_ha": 125.24,
+    "area_bruta_ha": 124.82,
     "uts_de_origem": [
      {
       "ut": 41,
-      "ha_dentro": 36.08,
-      "pct_da_ut": 36.11
+      "ha_dentro": 35.65,
+      "pct_da_ut": 35.68
      },
      {
       "ut": 42,
@@ -23,11 +23,11 @@
       "pct_da_ut": 67.55
      }
     ],
-    "ipes_nome_vulgar": 9,
-    "corte_hoje": 5,
-    "corte_projetado": 8,
-    "m3_corte_hoje": 64.99,
-    "m3_corte_projetado": 98.49
+    "ipes_nome_vulgar": 8,
+    "corte_hoje": 4,
+    "corte_projetado": 7,
+    "m3_corte_hoje": 43.91,
+    "m3_corte_projetado": 77.41
    },
    "geometry": {
     "type": "MultiPolygon",
@@ -55,8 +55,8 @@
         -7.502157
        ],
        [
-        -59.671812,
-        -7.5053
+        -59.671894,
+        -7.504357
        ],
        [
         -59.671361,
@@ -84,7 +84,7 @@
    "properties": {
     "nome": "UT redesenhada 2",
     "ordem": 2,
-    "area_efetiva_ha": 61.44,
+    "area_efetiva_ha": 61.43,
     "area_manual": false,
     "area_bruta_ha": 73.27,
     "uts_de_origem": [
@@ -96,7 +96,7 @@
      {
       "ut": 41,
       "ha_dentro": 63.74,
-      "pct_da_ut": 63.85
+      "pct_da_ut": 63.84
      }
     ],
     "ipes_nome_vulgar": 6,
@@ -111,8 +111,8 @@
      [
       [
        [
-        -59.674965,
-        -7.502141
+        -59.673702,
+        -7.502149
        ],
        [
         -59.678206,
@@ -139,8 +139,8 @@
         -7.502157
        ],
        [
-        -59.674965,
-        -7.502141
+        -59.673702,
+        -7.502149
        ]
       ]
      ]
@@ -270,66 +270,6 @@
    "properties": {
     "nome": "UT redesenhada 5",
     "ordem": 5,
-    "area_efetiva_ha": 115.5,
-    "area_manual": false,
-    "area_bruta_ha": 117.87,
-    "uts_de_origem": [
-     {
-      "ut": 35,
-      "ha_dentro": 45.06,
-      "pct_da_ut": 45.12
-     },
-     {
-      "ut": 36,
-      "ha_dentro": 72.76,
-      "pct_da_ut": 72.89
-     }
-    ],
-    "ipes_nome_vulgar": 5,
-    "corte_hoje": 3,
-    "corte_projetado": 5,
-    "m3_corte_hoje": 24.96,
-    "m3_corte_projetado": 42.37
-   },
-   "geometry": {
-    "type": "MultiPolygon",
-    "coordinates": [
-     [
-      [
-       [
-        -59.670635,
-        -7.502168
-       ],
-       [
-        -59.670815,
-        -7.49313
-       ],
-       [
-        -59.681425,
-        -7.493066
-       ],
-       [
-        -59.681388,
-        -7.502102
-       ],
-       [
-        -59.670635,
-        -7.502168
-       ],
-       [
-        -59.670635,
-        -7.502168
-       ]
-      ]
-     ]
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "nome": "UT redesenhada 6",
-    "ordem": 6,
     "area_efetiva_ha": 143.79,
     "area_manual": false,
     "area_bruta_ha": 163.42,
@@ -405,8 +345,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 7",
-    "ordem": 7,
+    "nome": "UT redesenhada 6",
+    "ordem": 6,
     "area_efetiva_ha": 100.35,
     "area_manual": false,
     "area_bruta_ha": 107.2,
@@ -487,8 +427,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 8",
-    "ordem": 8,
+    "nome": "UT redesenhada 7",
+    "ordem": 7,
     "area_efetiva_ha": 101.34,
     "area_manual": false,
     "area_bruta_ha": 111.35,
@@ -567,8 +507,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 9",
-    "ordem": 9,
+    "nome": "UT redesenhada 8",
+    "ordem": 8,
     "area_efetiva_ha": 108.05,
     "area_manual": false,
     "area_bruta_ha": 149.18,
@@ -645,8 +585,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 10",
-    "ordem": 10,
+    "nome": "UT redesenhada 9",
+    "ordem": 9,
     "area_efetiva_ha": 67.34,
     "area_manual": false,
     "area_bruta_ha": 70.12,
@@ -709,8 +649,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 11",
-    "ordem": 11,
+    "nome": "UT redesenhada 10",
+    "ordem": 10,
     "area_efetiva_ha": 112.14,
     "area_manual": false,
     "area_bruta_ha": 129.64,
@@ -794,8 +734,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 12",
-    "ordem": 12,
+    "nome": "UT redesenhada 11",
+    "ordem": 11,
     "area_efetiva_ha": 82.75,
     "area_manual": false,
     "area_bruta_ha": 88.54,
@@ -908,8 +848,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 13",
-    "ordem": 13,
+    "nome": "UT redesenhada 12",
+    "ordem": 12,
     "area_efetiva_ha": 90.57,
     "area_manual": false,
     "area_bruta_ha": 124.65,
@@ -1007,8 +947,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 14",
-    "ordem": 14,
+    "nome": "UT redesenhada 13",
+    "ordem": 13,
     "area_efetiva_ha": 93.33,
     "area_manual": false,
     "area_bruta_ha": 113.81,
@@ -1118,8 +1058,8 @@
   {
    "type": "Feature",
    "properties": {
-    "nome": "UT redesenhada 15",
-    "ordem": 15,
+    "nome": "UT redesenhada 14",
+    "ordem": 14,
     "area_efetiva_ha": 77.33,
     "area_manual": false,
     "area_bruta_ha": 90.45,
@@ -1198,6 +1138,117 @@
        [
         -59.698423,
         -7.442907
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nome": "UT redesenhada 15",
+    "ordem": 15,
+    "area_efetiva_ha": 121.11,
+    "area_manual": false,
+    "area_bruta_ha": 125.92,
+    "uts_de_origem": [
+     {
+      "ut": 30,
+      "ha_dentro": 0.14,
+      "pct_da_ut": 0.14
+     },
+     {
+      "ut": 31,
+      "ha_dentro": 2,
+      "pct_da_ut": 2
+     },
+     {
+      "ut": 34,
+      "ha_dentro": 0.58,
+      "pct_da_ut": 0.58
+     },
+     {
+      "ut": 35,
+      "ha_dentro": 87.14,
+      "pct_da_ut": 87.31
+     },
+     {
+      "ut": 36,
+      "ha_dentro": 36.08,
+      "pct_da_ut": 36.11
+     }
+    ],
+    "ipes_nome_vulgar": 11,
+    "corte_hoje": 6,
+    "corte_projetado": 9,
+    "m3_corte_hoje": 46.45,
+    "m3_corte_projetado": 74.04
+   },
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        -59.686347,
+        -7.492683
+       ],
+       [
+        -59.686347,
+        -7.492683
+       ],
+       [
+        -59.686347,
+        -7.492683
+       ],
+       [
+        -59.682128,
+        -7.492668
+       ],
+       [
+        -59.681734,
+        -7.494833
+       ],
+       [
+        -59.678417,
+        -7.494934
+       ],
+       [
+        -59.678417,
+        -7.496856
+       ],
+       [
+        -59.671374,
+        -7.49565
+       ],
+       [
+        -59.670482,
+        -7.499153
+       ],
+       [
+        -59.677351,
+        -7.502127
+       ],
+       [
+        -59.686405,
+        -7.502071
+       ],
+       [
+        -59.686357,
+        -7.494278
+       ],
+       [
+        -59.686357,
+        -7.494278
+       ],
+       [
+        -59.687066,
+        -7.493032
+       ],
+       [
+        -59.686347,
+        -7.492683
        ]
       ]
      ]
