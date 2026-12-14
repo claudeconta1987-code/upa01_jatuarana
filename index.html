@@ -1017,14 +1017,14 @@ h1{font-size:23px;font-weight:700;letter-spacing:-.02em}
       <div class="src" id="ptlive" style="margin:6px 0"></div>
       <div id="ptsum" class="ptsum" hidden></div>
       <div id="ptall" hidden></div>
-      <details class="ptsave" id="ptsave" hidden><summary><b>Salvar todas as UTs projetadas</b> <span id="ptsn" class="src"></span></summary>
+      <details class="ptsave" id="ptsave"><summary><b>Salvar todas as UTs projetadas</b> <span id="ptsn" class="src">(desenhe uma UT para liberar)</span></summary>
         <p class="src" style="margin:4px 0 6px">Gera arquivos com <b>todas</b> as UTs redesenhadas (não só a ativa): contornos em GeoJSON e KML, e o Excel com as árvores selecionadas de cada UT (UT, faixa, nº, espécie, nome vulgar, DAP, classe hoje e projetada, longitude e latitude).</p>
         <div class="brow"><button type="button" class="btn sm" id="ptdlgeo">GeoJSON</button><button type="button" class="btn sm" id="ptdlkml">KML</button><button type="button" class="btn sm" id="ptdlxl">Excel das árvores</button><button type="button" class="btn sm pri" id="ptdlall">Baixar os 3</button></div>
         <div class="brow" style="align-items:center"><button type="button" class="btn sm" id="ptopen">Abrir GeoJSON salvo</button><label class="chk" style="margin:0"><input type="checkbox" id="ptopenrep"><span>substituir as UTs atuais</span></label><input type="file" id="ptfile" accept=".geojson,.json,application/geo+json,application/json" hidden></div>
-        <div class="src" style="margin-top:8px"><b>Salvar no GitHub</b> · o token fica só nesta página (não é guardado) e só é enviado para api.github.com. Use um token com acesso só a este repositório (permissão <i>Contents: leitura e escrita</i>). O repositório é público, então os arquivos ficam públicos.</div>
-        <div class="ghg"><label for="ghrepo">Repositório</label><input class="inp" id="ghrepo" value="claudeconta1987-code/upa01_jatuarana" autocomplete="off" spellcheck="false"><label for="ghdir">Pasta</label><input class="inp" id="ghdir" value="projetadas" autocomplete="off" spellcheck="false"><label for="ghbr">Branch</label><input class="inp" id="ghbr" value="main" autocomplete="off" spellcheck="false"><label for="ghtok">Token</label><input class="inp" id="ghtok" type="password" autocomplete="new-password" placeholder="cole o token do GitHub" spellcheck="false"></div>
-        <div class="brow"><button type="button" class="btn sm pri" id="ghgo">Salvar no GitHub</button></div>
-        <div class="gst" id="ghst" role="status" aria-live="polite"></div>
+        <div class="src" style="margin-top:8px"><b>Salvar no GitHub</b> · o token digitado aqui fica só nesta página (não é guardado); se o campo ficar vazio, usa o token que você já colocou no botão <b>Token</b> das estradas. Ele só é enviado para api.github.com. Use um token com acesso só a este repositório (permissão <i>Contents: leitura e escrita</i>). O repositório é público, então os arquivos ficam públicos.</div>
+        <div class="ghg"><label for="ptgrepo">Repositório</label><input class="inp" id="ptgrepo" value="claudeconta1987-code/upa01_jatuarana" autocomplete="off" spellcheck="false"><label for="ptgdir">Pasta</label><input class="inp" id="ptgdir" value="projetadas" autocomplete="off" spellcheck="false"><label for="ptgbr">Branch</label><input class="inp" id="ptgbr" value="main" autocomplete="off" spellcheck="false"><label for="ptgtok">Token</label><input class="inp" id="ptgtok" type="password" autocomplete="new-password" placeholder="cole o token (vazio = usa o do botão Token das estradas)" spellcheck="false"></div>
+        <div class="brow"><button type="button" class="btn sm pri" id="ptggo">Salvar no GitHub</button></div>
+        <div class="gst" id="ptgst" role="status" aria-live="polite"></div>
       </details>
       <div class="brow" style="align-items:center;gap:6px" id="ptarow" hidden>Área efetiva <input type="number" class="inp" id="ptA" aria-label="Área efetiva em hectares" min="0.1" step="0.1" style="width:90px"> ha <button type="button" class="btn sm" id="ptAauto" title="Volta ao valor calculado (área de cada UT sem APP, na proporção desenhada)">usar a calculada</button></div>
       <div class="tw" tabindex="0" role="region" aria-label="Partes da UT redesenhada" style="margin-top:6px" id="pttw" hidden><table id="pttbl"><thead><tr><th>UT de origem</th><th title="Área do desenho que cai dentro da UT">ha dentro</th><th title="Parte da UT que ficou dentro do desenho">% da UT</th><th title="Área da UT sem APP (planilha) × % da UT dentro do desenho">ha sem APP</th></tr></thead><tbody></tbody></table></div>
@@ -1787,7 +1787,7 @@ function ptAllUI(){ try{ ptSaveUI(); }catch(e){} const el=$('ptall'); if(!el) re
    +`<tr class="tot"><td><b>Total</b></td><td>${f1(A)}</td><td>${f0(Ng)}</td><td>${f0(T0)} → <b>${f0(T1)}</b> (${sg(T1-T0)}${f0(Math.abs(T1-T0))})</td><td>${f1(V1)} <small>(${sg(V1-V0)}${f1(Math.abs(V1-V0))})</small></td></tr></tbody></table></div>
    <div class="src" style="margin-top:4px">Cada UT é calculada separada, com a própria área efetiva. Se dois desenhos se sobrepõem, as árvores da sobreposição contam nos dois. O Excel e o KML saem da UT ativa; toque numa linha para ativar outra.</div>`; }
 /* ===== Salvar todas as UTs projetadas: arquivos (GeoJSON, KML, Excel) e GitHub ===== */
-function ptSaveUI(){ const el=$('ptsave'); if(!el) return; ptStash(); const n=pt.list.filter(u=>{ const c=ptCalcUt(u); return c&&c.parts.length; }).length; el.hidden=!n; $('ptsn').textContent=n?`(${n} UT${n>1?'s':''})`:''; }
+function ptSaveUI(){ const el=$('ptsave'); if(!el) return; ptStash(); const n=pt.list.filter(u=>{ const c=ptCalcUt(u); return c&&c.parts.length; }).length; el.hidden=false; $('ptsn').textContent=n?`(${n} UT${n>1?'s':''})`:'(desenhe uma UT para liberar)'; if(n&&!ptSaveUI.seen){ ptSaveUI.seen=1; el.open=true; } }
 function ptCollect(){   // cada UT redesenhada com a própria projeção (área efetiva própria)
   ptStash(); const keep=pjReg, out=[];
   pt.list.forEach((u,k)=>{ const c=ptCalcUt(u); if(!c||!c.parts.length) return; const reg=ptRegion(c,u.Aov); pjReg=reg; let res; try{ res=pjCalc(reg.uts); }finally{ pjReg=keep; }
@@ -1825,7 +1825,7 @@ const ptStamp=()=>{ const d=new Date(), z=n=>String(n).padStart(2,'0'); return d
 function ptFilesNow(){ const Lx=ptCollect(); if(!Lx.length) return null; const st=ptStamp();
   return {Lx,list:[{name:'uts_projetadas_UPA01.geojson',mime:'application/geo+json',data:ptGeo(Lx)},{name:'uts_projetadas_UPA01.kml',mime:'application/vnd.google-earth.kml+xml',data:ptKml(Lx)},{name:'arvores_selecionadas_UTs_projetadas_UPA01.xlsx',mime:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',data:ptXlsx(Lx)}]}; }
 function ptDlBlob(name,data,mime){ const b=data instanceof Blob?data:new Blob([data],{type:mime}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },800); }
-function ptDownload(which){ const F=ptFilesNow(), st=$('ghst'); if(!F){ st.textContent='Desenhe e projete pelo menos uma UT antes de salvar.'; return; }
+function ptDownload(which){ const F=ptFilesNow(), st=$('ptgst'); if(!F){ st.textContent='Desenhe e projete pelo menos uma UT antes de salvar.'; return; }
   const sel=which==='all'?F.list:F.list.filter(f=>f.name.endsWith(which)); sel.forEach((f,i)=>setTimeout(()=>ptDlBlob(f.name,f.data,f.mime),i*350));
   st.textContent=`${sel.length} arquivo${sel.length>1?'s':''} gerado${sel.length>1?'s':''}: ${F.Lx.length} UT${F.Lx.length>1?'s':''} redesenhada${F.Lx.length>1?'s':''}.`; }
 $('ptdlgeo').onclick=()=>ptDownload('.geojson'); $('ptdlkml').onclick=()=>ptDownload('.kml'); $('ptdlxl').onclick=()=>ptDownload('.xlsx'); $('ptdlall').onclick=()=>ptDownload('all');
@@ -1838,7 +1838,7 @@ function ptLoadGeo(text,rep){ const g=JSON.parse(text), feats=g.type==='FeatureC
   try{ const ll=add.flatMap(u=>u.rings.flat()); map.fitBounds(L.latLngBounds(ll),{padding:[30,30],maxZoom:16}); }catch(e){}
   return add.length; }
 $('ptopen').onclick=()=>$('ptfile').click();
-$('ptfile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; const st=$('ghst'); const rd=new FileReader();
+$('ptfile').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; const st=$('ptgst'); const rd=new FileReader();
   rd.onload=()=>{ try{ const n=ptLoadGeo(String(rd.result),$('ptopenrep').checked); st.textContent=`${n} UT${n>1?'s':''} aberta${n>1?'s':''} de “${f.name}”. Agora são ${pt.list.filter(u=>u.rings.some(r=>r.length>=3)).length} UTs redesenhadas.`; }catch(err){ st.textContent='Não consegui abrir o arquivo: '+(err&&err.message||err); } };
   rd.onerror=()=>{ st.textContent='Não consegui ler o arquivo.'; }; rd.readAsText(f); };
 const ptB64=u=>{ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
@@ -1846,19 +1846,19 @@ async function ghErr(r){ let m=''; try{ m=(await r.json()).message||''; }catch(e
 async function ghPut(tok,repo,path,br,b64,msg){ const url='https://api.github.com/repos/'+repo+'/contents/'+path.split('/').map(encodeURIComponent).join('/'), H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   let sha; const g=await fetch(url+'?ref='+encodeURIComponent(br),{headers:H}); if(g.ok){ const j=await g.json(); sha=j&&j.sha; } else if(g.status!==404) throw await ghErr(g);
   const r=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(Object.assign({message:msg,content:b64,branch:br},sha?{sha}:{}))}); if(!r.ok) throw await ghErr(r); return r.json(); }
-async function ptGitHub(){ const st=$('ghst'), tok=$('ghtok').value.trim(), repo=$('ghrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''), dir=$('ghdir').value.trim().replace(/^\/+|\/+$/g,''), br=$('ghbr').value.trim()||'main';
-  if(!tok){ st.textContent='Cole o token do GitHub para salvar.'; return; }
+async function ptGitHub(){ const st=$('ptgst'), tok=($('ptgtok').value.trim()||(typeof GH!=='undefined'&&GH&&GH.tk)||''), repo=$('ptgrepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,''), dir=$('ptgdir').value.trim().replace(/^\/+|\/+$/g,''), br=$('ptgbr').value.trim()||'main';
+  if(!tok){ st.textContent='Cole o token do GitHub aqui (ou use o botão Token das estradas) para salvar.'; return; }
   if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ st.textContent='Repositório no formato dono/nome, por exemplo claudeconta1987-code/upa01_jatuarana.'; return; }
   if(dir.split('/').some(x=>x===''||x==='.'||x==='..')&&dir!==''){ st.textContent='Pasta inválida.'; return; }
   const F=ptFilesNow(); if(!F){ st.textContent='Desenhe e projete pelo menos uma UT antes de salvar.'; return; }
-  const done=[], msg=`UTs projetadas: ${F.Lx.length} UT${F.Lx.length>1?'s':''} · ${new Date().toISOString().slice(0,10)}`; $('ghgo').disabled=true;
+  const done=[], msg=`UTs projetadas: ${F.Lx.length} UT${F.Lx.length>1?'s':''} · ${new Date().toISOString().slice(0,10)}`; $('ptggo').disabled=true;
   try{ for(const f of F.list){ st.textContent=`Enviando ${f.name} (${done.length+1} de ${F.list.length})…`;
       const bytes=f.data instanceof Blob?new Uint8Array(await f.data.arrayBuffer()):new TextEncoder().encode(f.data);
       await ghPut(tok,repo,(dir?dir+'/':'')+f.name,br,ptB64(bytes),msg); done.push(f.name); }
     st.innerHTML=`Salvo no GitHub: ${done.length} arquivos (${F.Lx.length} UT${F.Lx.length>1?'s':''}) em <a href="https://github.com/${esc(repo)}/tree/${encodeURIComponent(br)}/${dir.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener">${esc(repo)}/${esc(dir)}</a>.`;
   }catch(e){ st.textContent='Não salvou'+(done.length?' tudo ('+done.length+' de '+F.list.length+' arquivos enviados)':'')+': '+(e&&e.message||e); }
-  finally{ $('ghgo').disabled=false; } }
-$('ghgo').onclick=ptGitHub;
+  finally{ $('ptggo').disabled=false; } }
+$('ptggo').onclick=ptGitHub;
 
 function ptUI(){
   const c=pt.res, live=$('ptlive'), n=pt.rings.filter(r=>r.length>=3).length;
